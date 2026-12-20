@@ -4,9 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>DEBOUW — Dorien & Brandon</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -19,7 +16,7 @@
   </script>
   <style>
     * { -webkit-tap-highlight-color: transparent; }
-    body { font-family: 'Helvetica', Arial, sans-serif; background-color: #f4f6f8; color: #0f172a; }
+    body { font-family: Helvetica, Arial, sans-serif; background-color: #f4f6f8; color: #0f172a; }
     .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
     .thin-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
     .thin-scroll::-webkit-scrollbar-track { background: transparent; }
@@ -390,7 +387,7 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    let currentView = 'verslagen'; // verslagen | afgewerkt | materialen | pdf
+    let currentView = 'verslagen';
     let reports = [];
     let selectedId = null;
     let formPhotos = [];
@@ -566,7 +563,7 @@
       const r = reports.find(x => x.id === id);
       const container = document.getElementById('detail-content');
       if (!r) {
-        container.innerHTML = `<div class="flex-1 flex items-center justify-center p-8 text-center text-xs text-slate-400">Selecteer een punt uit de lijst.</div>`;
+        container.innerHTML = `<div class="flex-1 flex items-center justify-center p-8 text-center text-xs text-slate-400">Selecteer een punt uit de lijst om details en foto's te bekijken.</div>`;
         return;
       }
 
