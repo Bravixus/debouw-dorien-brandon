@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeBouw — Live Werfverslagen & Materialen</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+    .safe-bottom {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col pb-20 sm:pb-6">
+
+  <!-- STICKY HEADER -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <!-- Logo & Titel -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-amber-500 flex items-center justify-center shrink-0 shadow-sm text-slate-950">
+          <i data-lucide="home" class="w-5 h-5 stroke-[2.5]"></i>
+        </div>
+        <div class="truncate">
+          <h1 class="font-extrabold text-lg leading-tight tracking-tight">DeBouw</h1>
+          <p class="text-[11px] text-slate-400 truncate">Werfverslagen &amp; Materialen</p>
+        </div>
+      </div>
+
+      <!-- Rechts: Live status + Back-up knop -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="statusBadge" type="button"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700 transition"
+          title="Status van de cloud-verbinding">
+          <span id="statusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="statusText">Verbinden...</span>
+        </button>
+
+        <button id="btnOpenBackup" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-xs font-semibold text-slate-200 border border-slate-700 transition"
+          title="Exporteer of importeer JSON back-up">
+          <i data-lucide="download" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span class="hidden sm:inline">Back-up</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- DESKTOP TAB NAVIGATIE (zichtbaar vanaf sm:) -->
+    <nav class="hidden sm:grid max-w-4xl mx-auto px-4 grid-cols-3 gap-1 pb-2" aria-label="Hoofdnavigatie">
+      <button data-tab="verslagen" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition">
+        <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+        <span>Werfverslagen</span>
+      </button>
+      <button data-tab="materialen" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition">
+        <i data-lucide="package" class="w-4 h-4"></i>
+        <span>Materialen</span>
+      </button>
+      <button data-tab="afgewerkt" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition">
+        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+        <span>Afgewerkt</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- FOUTMELDING BANNER (indien Firestore regels / offline) -->
+  <div id="errorBanner" class="hidden max-w-4xl w-full mx-auto px-3 sm:px-4 pt-3">
+    <div class="bg-red-50 border border-red-200 text-red-900 rounded-2xl p-3.5 flex items-start gap-3 text-xs sm:text-sm">
+      <i data-lucide="alert-triangle" class="w-5 h-5 text-red-600 shrink-0 mt-0.5"></i>
+      <div class="flex-1">
+        <p class="font-bold">Geen verbinding met Firestore database</p>
+        <p id="errorBannerMsg" class="text-red-700 mt-0.5">Controleer je internetverbinding of kijk na of de Firestore-regels in testmodus staan.</p>
+      </div>
+      <button id="btnCloseErrorBanner" type="button" class="text-red-400 hover:text-red-700 p-1">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- HOOFDINHOUD -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-4 py-4 space-y-4">
+
+    <!-- DASHBOARD / VOORTGANG -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-4">
+      <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-3">
+        <div class="bg-slate-50 rounded-xl p-2.5 sm:p-3 border border-slate-100">
+          <p class="text-[11px] sm:text-xs font-medium text-slate-500">Verslagen</p>
+          <p id="statTotalReports" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">0</p>
+        </div>
+        <div class="bg-emerald-50 rounded-xl p-2.5 sm:p-3 border border-emerald-100">
+          <p class="text-[11px] sm:text-xs font-medium text-emerald-700">Afgewerkt</p>
+          <p id="statTotalDone" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-0.5">0</p>
+        </div>
+        <div class="bg-amber-50 rounded-xl p-2.5 sm:p-3 border border-amber-100">
+          <p class="text-[11px] sm:text-xs font-medium text-amber-800">Mat. open</p>
+          <p id="statOpenMaterials" class="text-xl sm:text-2xl font-extrabold text-amber-700 mt-0.5">0</p>
+        </div>
+      </div>
+      <div>
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-medium text-slate-600">Totale voortgang</span>
+          <span id="statProgressLabel" class="font-bold text-slate-800">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="statProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: WERFVERSLAGEN -->
+    <section id="tab-verslagen" class="space-y-4">
+      <!-- Zoekbalk + Nieuw verslag knop -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="reportSearch" type="text" placeholder="Zoek in werfverslagen..."
+            class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+        <button id="btnToggleReportForm" type="button"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-slate-950 font-bold text-sm shadow-sm transition shrink-0">
+          <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+          Nieuw werfverslag
+        </button>
+      </div>
+
+      <!-- Inklapbaar Formulier Werfverslag -->
+      <div id="reportFormCard" class="hidden bg-white rounded-2xl shadow-sm border border-amber-300 p-4 animate-fade-in">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-bold text-base text-slate-900">Nieuw werfverslag</h2>
+          <button id="btnCloseReportForm" type="button" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <form id="reportForm" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="reportDate" class="block text-xs font-semibold text-slate-600 mb-1">Datum</label>
+              <input id="reportDate" type="date" required
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div>
+              <label for="reportPhase" class="block text-xs font-semibold text-slate-600 mb-1">Fase / Categorie</label>
+              <select id="reportPhase" required
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+            </div>
+          </div>
+
+          <div>
+            <label for="reportTitle" class="block text-xs font-semibold text-slate-600 mb-1">Titel</label>
+            <input id="reportTitle" type="text" required placeholder="bv. Betonplaat gegoten of Slijpwerk elektriciteit"
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+
+          <div>
+            <label for="reportDescription" class="block text-xs font-semibold text-slate-600 mb-1">Beschrijving / Notities</label>
+            <textarea id="reportDescription" rows="3" placeholder="Wat is er gebeurd, afspraken met aannemer, opmerkingen..."
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+          </div>
+
+          <!-- Foto's toevoegen -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Foto's toevoegen (camera of galerij, max 3 aanbevolen)</label>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-xs sm:text-sm font-medium transition">
+                <i data-lucide="camera" class="w-4 h-4 text-slate-600"></i>
+                Kies / Neem foto's
+                <input id="reportPhotoInput" type="file" multiple accept="image/*" class="hidden" />
+              </label>
+              <span id="photoProcessingStatus" class="text-xs text-amber-700 hidden">Foto's verkleinen...</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">Foto's worden automatisch verkleind (max 800px, JPEG 65%) zodat ze direct in Firestore passen.</p>
+            <div id="formPhotoPreview" class="flex flex-wrap gap-2 mt-2.5"></div>
+          </div>
+
+          <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+            <button id="btnCancelReport" type="button"
+              class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+              Annuleren
+            </button>
+            <button id="btnSaveReport" type="submit"
+              class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold shadow-sm transition">
+              Opslaan
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Filters voor verslagen -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-xl bg-white p-1 border border-slate-200 shadow-sm">
+          <button data-report-status="Alles" class="report-status-filter px-3 py-1.5 rounded-lg text-xs font-semibold transition">Alles</button>
+          <button data-report-status="Open" class="report-status-filter px-3 py-1.5 rounded-lg text-xs font-semibold transition">Open</button>
+          <button data-report-status="Afgewerkt" class="report-status-filter px-3 py-1.5 rounded-lg text-xs font-semibold transition">Afgewerkt</button>
+        </div>
+        <select id="reportPhaseFilter"
+          class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500">
+          <option value="Alle">Alle fases</option>
+        </select>
+      </div>
+
+      <!-- Lijst met verslagen -->
+      <div id="reportList" class="space-y-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-400">
+          Gegevens laden...
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MATERIALEN -->
+    <section id="tab-materialen" class="hidden space-y-4">
+      <!-- Formulier materiaal toevoegen -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+        <h2 class="font-bold text-base text-slate-900 mb-3 flex items-center gap-2">
+          <span class="w-2 h-5 bg-amber-500 rounded-full"></span>
+          Materiaal toevoegen
+        </h2>
+        <form id="materialForm" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2">
+              <label for="matName" class="block text-xs font-semibold text-slate-600 mb-1">Naam</label>
+              <input id="matName" type="text" required placeholder="bv. Snelbouwstenen 14cm, Kabel XVB 3G2.5..."
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="matQty" class="block text-xs font-semibold text-slate-600 mb-1">Aantal</label>
+                <input id="matQty" type="number" step="any" min="0" value="1" required
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+              <div>
+                <label for="matUnit" class="block text-xs font-semibold text-slate-600 mb-1">Eenheid</label>
+                <select id="matUnit"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                  <option value="stuks">stuks</option>
+                  <option value="m²">m²</option>
+                  <option value="m³">m³</option>
+                  <option value="pakken">pakken</option>
+                  <option value="zakken">zakken</option>
+                  <option value="liter">liter</option>
+                  <option value="meter">meter</option>
+                  <option value="kg">kg</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label for="matPhase" class="block text-xs font-semibold text-slate-600 mb-1">Fase / Categorie</label>
+              <select id="matPhase"
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="matNote" class="block text-xs font-semibold text-slate-600 mb-1">Opmerking (bv. leverancier of kleurcode)</label>
+              <input id="matNote" type="text" placeholder="Optioneel..."
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button id="btnSaveMaterial" type="submit"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-slate-950 font-bold text-sm shadow-sm transition">
+              <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+              Toevoegen aan lijst
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Filter voor materialen -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="inline-flex rounded-xl bg-white p-1 border border-slate-200 shadow-sm">
+          <button data-mat-filter="Alles" class="mat-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Alles</button>
+          <button data-mat-filter="Open" class="mat-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Open</button>
+          <button data-mat-filter="Geleverd" class="mat-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Geleverd</button>
+        </div>
+        <select id="matPhaseFilter"
+          class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500">
+          <option value="Alle">Alle fases</option>
+        </select>
+      </div>
+
+      <!-- Lijst met materialen -->
+      <div id="materialList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- TAB 3: AFGEWERKT -->
+    <section id="tab-afgewerkt" class="hidden space-y-5">
+      <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h2 class="font-bold text-emerald-950 text-base">Overzicht Afgewerkt</h2>
+            <p class="text-xs text-emerald-800">Alles wat al klaar of geleverd is, op één plek.</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <div class="bg-white/80 rounded-xl p-3 border border-emerald-100">
+            <p class="text-[11px] font-medium text-emerald-800">Werfverslagen klaar</p>
+            <p id="doneReportPct" class="text-lg font-extrabold text-emerald-700 mt-0.5">0% (0/0)</p>
+          </div>
+          <div class="bg-white/80 rounded-xl p-3 border border-emerald-100">
+            <p class="text-[11px] font-medium text-emerald-800">Materialen geleverd</p>
+            <p id="doneMatPct" class="text-lg font-extrabold text-emerald-700 mt-0.5">0% (0/0)</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Afgewerkte verslagen -->
+      <div class="space-y-3">
+        <h3 class="text-xs font-bold text-slate-600 uppercase tracking-wider px-1">Afgewerkte werfverslagen</h3>
+        <div id="doneReportsList" class="space-y-3"></div>
+      </div>
+
+      <!-- Geleverde materialen -->
+      <div class="space-y-3">
+        <h3 class="text-xs font-bold text-slate-600 uppercase tracking-wider px-1">Geleverde materialen</h3>
+        <div id="doneMaterialsList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MOBIELE ONDERNAVIGATIE (enkel zichtbaar op telefoons < sm) -->
+  <nav class="sm:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.05)] safe-bottom" aria-label="Mobiele navigatie">
+    <div class="grid grid-cols-3 h-16">
+      <button data-tab="verslagen" class="tab-btn-mobile flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition">
+        <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+        <span>Verslagen</span>
+      </button>
+      <button data-tab="materialen" class="tab-btn-mobile flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition">
+        <i data-lucide="package" class="w-5 h-5"></i>
+        <span>Materialen</span>
+      </button>
+      <button data-tab="afgewerkt" class="tab-btn-mobile flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition">
+        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+        <span>Afgewerkt</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- LIGHTBOX MODAL (grote foto) -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 bg-slate-950/92 hidden items-center justify-center p-4">
+    <button id="btnCloseLightbox" type="button"
+      class="absolute top-4 right-4 w-10 h-10 rounded-full bg-slate-800/90 text-white flex items-center justify-center hover:bg-slate-700 transition">
+      <i data-lucide="x" class="w-6 h-6"></i>
+    </button>
+    <img id="lightboxImage" src="" alt="Werffoto" class="max-h-[85vh] max-w-full rounded-xl shadow-2xl object-contain" />
+  </div>
+
+  <!-- BACK-UP MODAL -->
+  <div id="backupModal" class="fixed inset-0 z-50 bg-slate-900/60 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-4 animate-fade-in">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg text-slate-900">Back-up beheer</h3>
+        <button id="btnCloseBackup" type="button" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-sm text-slate-600">
+        Exporteer alle werfverslagen, foto's en materialen uit de cloud naar een JSON-bestand, of importeer een eerdere back-up in Firestore.
+      </p>
+      <div class="space-y-2.5">
+        <button id="btnExportJson" type="button"
+          class="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition">
+          <i data-lucide="download" class="w-4 h-4 text-amber-400"></i>
+          Download back-up (.json)
+        </button>
+        <label class="w-full cursor-pointer inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 font-semibold text-sm transition">
+          <i data-lucide="upload" class="w-4 h-4"></i>
+          Importeer back-up (.json)
+          <input id="inputImportJson" type="file" accept="application/json,.json" class="hidden" />
+        </label>
+      </div>
+      <p class="text-[11px] text-slate-400">
+        Bij importeren worden de items uit het bestand toegevoegd aan de live Firestore database.
+      </p>
+    </div>
+  </div>
+
+  <!-- BEVESTIGINGSMODAL (geen browser confirm) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 bg-slate-900/60 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 space-y-4 animate-fade-in">
+      <h3 id="confirmTitle" class="font-bold text-base text-slate-900">Bevestigen</h3>
+      <p id="confirmMessage" class="text-sm text-slate-600"></p>
+      <div class="flex justify-end gap-2">
+        <button id="btnConfirmCancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Annuleren</button>
+        <button id="btnConfirmOk" type="button" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold">Verwijderen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST MELDING -->
+  <div id="toast" class="fixed bottom-20 sm:bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg whitespace-nowrap"></div>
+
+  <!-- FIREBASE + APP LOGICA (ES MODULE) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      doc,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // =========================================================
+    // FIREBASE CONFIGURATIE (DeBouw)
+    // =========================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyD9oXdC320Q7cZOW127whsgbYg44TBXWk4",
+      authDomain: "debouw.firebaseapp.com",
+      projectId: "debouw",
+      storageBucket: "debouw.firebasestorage.app",
+      messagingSenderId: "13663152085",
+      appId: "1:13663152085:web:d9935e08d5f8d4baa07f5c"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const verslagenRef = collection(db, "werfverslagen");
+    const materialenRef = collection(db, "materialen");
+
+    // =========================================================
+    // CONSTANTEN & STATE
+    // =========================================================
+    const PHASES = [
+      'Grondwerken',
+      'Ruwbouw',
+      'Dak',
+      'Ramen & Deuren',
+      'Technieken',
+      'Isolatie',
+      'Pleisterwerk',
+      'Chape',
+      'Vloeren',
+      'Keuken/Badkamer',
+      'Afwerking',
+      'Algemeen'
+    ];
+
+    let state = {
+      reports: [],
+      materials: []
+    };
+
+    let activeTab = 'verslagen';
+    let reportStatusFilter = 'Alles';
+    let matFilter = 'Alles';
+    let tempFormPhotos = [];
+    let confirmCallback = null;
+    let reportsConnected = false;
+    let materialsConnected = false;
+
+    // =========================================================
+    // HULPFUNCTIES
+    // =========================================================
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDateNL(dateStr) {
+      if (!dateStr) return '';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.className = `fixed bottom-20 sm:bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-lg animate-fade-in max-w-[90vw] text-center ${
+        isError ? 'bg-red-600 text-white' : 'bg-slate-900 text-white'
+      }`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+
+    function setConnectionStatus(status, errorMsg = '') {
+      const badge = document.getElementById('statusBadge');
+      const dot = document.getElementById('statusDot');
+      const text = document.getElementById('statusText');
+      const banner = document.getElementById('errorBanner');
+      const bannerMsg = document.getElementById('errorBannerMsg');
+
+      if (status === 'live') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        text.textContent = 'Live';
+        banner.classList.add('hidden');
+      } else if (status === 'error') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-red-500/20 text-red-300 border border-red-500/40 transition';
+        dot.className = 'w-2 h-2 rounded-full bg-red-500';
+        text.textContent = 'Offline/Fout';
+        if (errorMsg) {
+          bannerMsg.textContent = errorMsg;
+          banner.classList.remove('hidden');
+        }
+      }
+    }
+
+    function askConfirm(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onConfirm;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    // Automatisch foto verkleinen naar max 800px & JPEG 0.65 voor Firestore Base64 opslag
+    function compressImage(file, maxWidth = 800, quality = 0.65) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // =========================================================
+    // REALTIME FIRESTORE LISTENERS (onSnapshot)
+    // =========================================================
+    onSnapshot(
+      verslagenRef,
+      (snapshot) => {
+        reportsConnected = true;
+        state.reports = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (materialsConnected) setConnectionStatus('live');
+        else setConnectionStatus('live');
+        renderAll();
+      },
+      (err) => {
+        console.error('Firestore werfverslagen fout:', err);
+        setConnectionStatus('error', `Kan werfverslagen niet laden (${err.code}). Controleer of de Firestore-regels in testmodus staan.`);
+      }
+    );
+
+    onSnapshot(
+      materialenRef,
+      (snapshot) => {
+        materialsConnected = true;
+        state.materials = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (reportsConnected) setConnectionStatus('live');
+        renderAll();
+      },
+      (err) => {
+        console.error('Firestore materialen fout:', err);
+        setConnectionStatus('error', `Kan materialen niet laden (${err.code}). Controleer of de Firestore-regels in testmodus staan.`);
+      }
+    );
+
+    // =========================================================
+    // UI INITIALISATIE & TABS
+    // =========================================================
+    function populatePhases() {
+      const ids = ['reportPhase', 'matPhase', 'reportPhaseFilter', 'matPhaseFilter'];
+      ids.forEach((id, idx) => {
+        const sel = document.getElementById(id);
+        const isFilter = idx >= 2;
+        sel.innerHTML = isFilter ? '<option value="Alle">Alle fases</option>' : '';
+        PHASES.forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p;
+          opt.textContent = p;
+          sel.appendChild(opt);
+        });
+      });
+    }
+
+    function setActiveTab(tab) {
+      activeTab = tab;
+      ['verslagen', 'materialen', 'afgewerkt'].forEach(t => {
+        const sec = document.getElementById('tab-' + t);
+        if (t === tab) sec.classList.remove('hidden');
+        else sec.classList.add('hidden');
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = `tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition ${
+          active ? 'bg-amber-500 text-slate-950 shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+        }`;
+      });
+
+      document.querySelectorAll('.tab-btn-mobile').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = `tab-btn-mobile flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition ${
+          active ? 'text-amber-600' : 'text-slate-400 hover:text-slate-600'
+        }`;
+      });
+
+      renderAll();
+    }
+
+    // =========================================================
+    // RENDER FUNCTIES
+    // =========================================================
+    function renderDashboard() {
+      const totalReports = state.reports.length;
+      const doneReports = state.reports.filter(r => r.status === 'Afgewerkt').length;
+      const totalMaterials = state.materials.length;
+      const doneMaterials = state.materials.filter(m => m.done).length;
+      const openMaterials = totalMaterials - doneMaterials;
+
+      const totalItems = totalReports + totalMaterials;
+      const totalDone = doneReports + doneMaterials;
+      const totalPct = totalItems > 0 ? Math.round((totalDone / totalItems) * 100) : 0;
+      const repPct = totalReports > 0 ? Math.round((doneReports / totalReports) * 100) : 0;
+      const matPct = totalMaterials > 0 ? Math.round((doneMaterials / totalMaterials) * 100) : 0;
+
+      document.getElementById('statTotalReports').textContent = totalReports;
+      document.getElementById('statTotalDone').textContent = totalDone;
+      document.getElementById('statOpenMaterials').textContent = openMaterials;
+      document.getElementById('statProgressLabel').textContent = `${totalPct}% (${totalDone}/${totalItems})`;
+      document.getElementById('statProgressBar').style.width = totalPct + '%';
+
+      document.getElementById('doneReportPct').textContent = `${repPct}% (${doneReports}/${totalReports})`;
+      document.getElementById('doneMatPct').textContent = `${matPct}% (${doneMaterials}/${totalMaterials})`;
+    }
+
+    function createReportCardHtml(r) {
+      const isDone = r.status === 'Afgewerkt';
+      const photosHtml = (Array.isArray(r.photos) && r.photos.length > 0)
+        ? `<div class="flex flex-wrap gap-2 mt-3">
+            ${r.photos.map((src, idx) => `
+              <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 shrink-0">
+                <img src="${src}" data-lightbox="true" alt="Werffoto ${idx + 1}" class="w-full h-full object-cover cursor-pointer hover:opacity-90 transition" />
+              </div>
+            `).join('')}
+          </div>`
+        : '';
+
+      return `
+        <article class="bg-white rounded-2xl shadow-sm border ${isDone ? 'border-emerald-200' : 'border-slate-200'} p-4 transition">
+          <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-bold ${
+              isDone ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+            }">
+              ${isDone ? '✓ Afgewerkt' : 'Open'}
+            </span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700">
+              ${escapeHtml(r.phase)}
+            </span>
+            <span class="text-[11px] text-slate-400 font-medium">${formatDateNL(r.date)}</span>
+          </div>
+          <h3 class="font-bold text-slate-900 text-base leading-snug break-words">${escapeHtml(r.title)}</h3>
+          ${r.description ? `<p class="text-sm text-slate-600 mt-1.5 whitespace-pre-line break-words">${escapeHtml(r.description)}</p>` : ''}
+          ${photosHtml}
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t border-slate-100">
+            <button type="button" data-action="toggle-report-status" data-id="${r.id}"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                isDone
+                  ? 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                  : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm'
+              }">
+              ${isDone ? 'Heropenen' : '✓ Afgewerkt'}
+            </button>
+            <button type="button" data-action="delete-report" data-id="${r.id}"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 transition">
+              Verwijderen
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderReports() {
+      const search = document.getElementById('reportSearch').value.trim().toLowerCase();
+      const phaseFilter = document.getElementById('reportPhaseFilter').value;
+
+      document.querySelectorAll('.report-status-filter').forEach(btn => {
+        const active = btn.dataset.reportStatus === reportStatusFilter;
+        btn.className = `report-status-filter px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+          active ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+        }`;
+      });
+
+      let list = [...state.reports].sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAtMs || 0) - (a.createdAtMs || 0));
+      if (reportStatusFilter !== 'Alles') list = list.filter(r => r.status === reportStatusFilter);
+      if (phaseFilter !== 'Alle') list = list.filter(r => r.phase === phaseFilter);
+      if (search) {
+        list = list.filter(r =>
+          (r.title || '').toLowerCase().includes(search) ||
+          (r.description || '').toLowerCase().includes(search) ||
+          (r.phase || '').toLowerCase().includes(search)
+        );
+      }
+
+      const container = document.getElementById('reportList');
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
+            <p class="text-sm font-medium text-slate-500">Geen werfverslagen gevonden.</p>
+            <p class="text-xs text-slate-400 mt-1">Klik op "+ Nieuw werfverslag" om te starten.</p>
+          </div>
+        `;
+        return;
+      }
+      container.innerHTML = list.map(createReportCardHtml).join('');
+    }
+
+    function createMaterialRowHtml(m) {
+      return `
+        <div class="bg-white rounded-2xl shadow-sm border ${m.done ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-200'} p-3.5 flex items-start gap-3 transition">
+          <input type="checkbox" data-action="toggle-mat" data-id="${m.id}" ${m.done ? 'checked' : ''}
+            class="mt-1 w-5 h-5 rounded accent-emerald-600 cursor-pointer shrink-0" />
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-bold text-sm ${m.done ? 'line-through text-slate-400' : 'text-slate-900'} break-words">${escapeHtml(m.name)}</span>
+              <span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600">${escapeHtml(m.phase)}</span>
+            </div>
+            ${m.note ? `<p class="text-xs text-slate-500 mt-0.5 break-words">${escapeHtml(m.note)}</p>` : ''}
+            <div class="flex items-center justify-between gap-2 mt-2">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800">
+                ${m.qty} ${escapeHtml(m.unit)}
+              </span>
+              <button type="button" data-action="delete-mat" data-id="${m.id}"
+                class="px-2.5 py-1 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 transition">
+                Verwijderen
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMaterials() {
+      const phaseFilter = document.getElementById('matPhaseFilter').value;
+
+      document.querySelectorAll('.mat-filter-btn').forEach(btn => {
+        const active = btn.dataset.matFilter === matFilter;
+        btn.className = `mat-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+          active ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+        }`;
+      });
+
+      let list = [...state.materials].sort((a, b) => Number(a.done) - Number(b.done) || (b.createdAtMs || 0) - (a.createdAtMs || 0));
+      if (matFilter === 'Open') list = list.filter(m => !m.done);
+      if (matFilter === 'Geleverd') list = list.filter(m => m.done);
+      if (phaseFilter !== 'Alle') list = list.filter(m => m.phase === phaseFilter);
+
+      const container = document.getElementById('materialList');
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
+            <p class="text-sm font-medium text-slate-500">Geen materialen in deze weergave.</p>
+          </div>
+        `;
+        return;
+      }
+      container.innerHTML = list.map(createMaterialRowHtml).join('');
+    }
+
+    function renderDoneTab() {
+      const doneReports = state.reports
+        .filter(r => r.status === 'Afgewerkt')
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      const doneMaterials = state.materials
+        .filter(m => m.done)
+        .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+
+      document.getElementById('doneReportsList').innerHTML = doneReports.length > 0
+        ? doneReports.map(createReportCardHtml).join('')
+        : `<p class="text-sm text-slate-500 bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center">Nog geen afgewerkte werfverslagen.</p>`;
+
+      document.getElementById('doneMaterialsList').innerHTML = doneMaterials.length > 0
+        ? doneMaterials.map(createMaterialRowHtml).join('')
+        : `<p class="text-sm text-slate-500 bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center">Nog geen geleverde materialen.</p>`;
+    }
+
+    function renderFormPhotoPreview() {
+      const container = document.getElementById('formPhotoPreview');
+      container.innerHTML = tempFormPhotos.map((src, idx) => `
+        <div class="relative w-20 h-20 rounded-xl overflow-hidden border border-slate-300 bg-slate-100">
+          <img src="${src}" class="w-full h-full object-cover" alt="Voorbeeld" />
+          <button type="button" data-action="remove-temp-photo" data-idx="${idx}"
+            class="absolute top-1 right-1 w-6 h-6 rounded-full bg-red-600 text-white flex items-center justify-center text-xs font-bold shadow">
+            &times;
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderDashboard();
+      if (activeTab === 'verslagen') renderReports();
+      if (activeTab === 'materialen') renderMaterials();
+      if (activeTab === 'afgewerkt') renderDoneTab();
+      refreshIcons();
+    }
+
+    // =========================================================
+    // EVENT LISTENERS
+    // =========================================================
+    populatePhases();
+    document.getElementById('reportDate').value = new Date().toISOString().split('T')[0];
+    setActiveTab('verslagen');
+
+    // Tabs (desktop & mobiel)
+    document.querySelectorAll('.tab-btn, .tab-btn-mobile').forEach(btn => {
+      btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+    });
+
+    // Banner sluiten
+    document.getElementById('btnCloseErrorBanner').addEventListener('click', () => {
+      document.getElementById('errorBanner').classList.add('hidden');
+    });
+
+    // Formulier werfverslag openen/sluiten
+    const openReportForm = () => {
+      document.getElementById('reportFormCard').classList.remove('hidden');
+      document.getElementById('reportDate').value = new Date().toISOString().split('T')[0];
+      document.getElementById('reportFormCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+    const closeReportForm = () => {
+      document.getElementById('reportFormCard').classList.add('hidden');
+      document.getElementById('reportForm').reset();
+      tempFormPhotos = [];
+      renderFormPhotoPreview();
+    };
+    document.getElementById('btnToggleReportForm').addEventListener('click', openReportForm);
+    document.getElementById('btnCloseReportForm').addEventListener('click', closeReportForm);
+    document.getElementById('btnCancelReport').addEventListener('click', closeReportForm);
+
+    // Foto's verkleinen naar Base64
+    document.getElementById('reportPhotoInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (files.length === 0) return;
+
+      const statusEl = document.getElementById('photoProcessingStatus');
+      statusEl.classList.remove('hidden');
+      try {
+        for (const file of files) {
+          if (tempFormPhotos.length >= 3) {
+            showToast('Maximaal 3 foto’s per verslag aanbevolen (1MB Firestore-limiet).', true);
+            break;
+          }
+          const compressed = await compressImage(file, 800, 0.65);
+          tempFormPhotos.push(compressed);
+        }
+        renderFormPhotoPreview();
+      } catch (err) {
+        console.error(err);
+        showToast('Kon foto niet verwerken.', true);
+      } finally {
+        statusEl.classList.add('hidden');
+        e.target.value = '';
+      }
+    });
+
+    // Werfverslag opslaan in Firestore
+    document.getElementById('reportForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btnSaveReport');
+      const payload = {
+        date: document.getElementById('reportDate').value,
+        phase: document.getElementById('reportPhase').value,
+        title: document.getElementById('reportTitle').value.trim(),
+        description: document.getElementById('reportDescription').value.trim(),
+        status: 'Open',
+        photos: [...tempFormPhotos],
+        createdAtMs: Date.now(),
+        createdAt: serverTimestamp()
+      };
+
+      // Controleer geschatte grootte (veilige marge onder 1 MB Firestore limiet)
+      const approxBytes = JSON.stringify(payload).length;
+      if (approxBytes > 900000) {
+        showToast('De foto’s zijn samen te groot (max 1MB). Verwijder 1 foto en probeer opnieuw.', true);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Opslaan...';
+      try {
+        await addDoc(verslagenRef, payload);
+        showToast('Werfverslag live opgeslagen!');
+        closeReportForm();
+      } catch (err) {
+        console.error(err);
+        showToast('Opslaan mislukt: ' + (err.code || err.message), true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Opslaan';
+      }
+    });
+
+    // Materiaal opslaan in Firestore
+    document.getElementById('materialForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btnSaveMaterial');
+      const payload = {
+        name: document.getElementById('matName').value.trim(),
+        qty: parseFloat(document.getElementById('matQty').value) || 1,
+        unit: document.getElementById('matUnit').value,
+        phase: document.getElementById('matPhase').value,
+        note: document.getElementById('matNote').value.trim(),
+        done: false,
+        createdAtMs: Date.now(),
+        createdAt: serverTimestamp()
+      };
+
+      btn.disabled = true;
+      try {
+        await addDoc(materialenRef, payload);
+        e.target.reset();
+        document.getElementById('matQty').value = 1;
+        showToast('Materiaal toegevoegd!');
+      } catch (err) {
+        console.error(err);
+        showToast('Opslaan mislukt: ' + (err.code || err.message), true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Filters
+    document.getElementById('reportSearch').addEventListener('input', renderReports);
+    document.getElementById('reportPhaseFilter').addEventListener('change', renderReports);
+    document.querySelectorAll('.report-status-filter').forEach(btn => {
+      btn.addEventListener('click', () => {
+        reportStatusFilter = btn.dataset.reportStatus;
+        renderReports();
+      });
+    });
+
+    document.getElementById('matPhaseFilter').addEventListener('change', renderMaterials);
+    document.querySelectorAll('.mat-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        matFilter = btn.dataset.matFilter;
+        renderMaterials();
+      });
+    });
+
+    // Delegated click acties
+    document.addEventListener('click', async (e) => {
+      if (e.target.matches('img[data-lightbox="true"]')) {
+        document.getElementById('lightboxImage').src = e.target.src;
+        const modal = document.getElementById('lightboxModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        return;
+      }
+
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
+
+      if (action === 'remove-temp-photo') {
+        tempFormPhotos.splice(Number(btn.dataset.idx), 1);
+        renderFormPhotoPreview();
+      } else if (action === 'toggle-report-status') {
+        const r = state.reports.find(x => x.id === id);
+        if (!r) return;
+        const newStatus = r.status === 'Afgewerkt' ? 'Open' : 'Afgewerkt';
+        try {
+          await updateDoc(doc(db, 'werfverslagen', id), { status: newStatus });
+          showToast(newStatus === 'Afgewerkt' ? 'Gemarkeerd als afgewerkt!' : 'Werfverslag heropend');
+        } catch (err) {
+          showToast('Bijwerken mislukt.', true);
+        }
+      } else if (action === 'delete-report') {
+        askConfirm('Werfverslag verwijderen', 'Dit werfverslag wordt op alle toestellen verwijderd. Doorgaan?', async () => {
+          try {
+            await deleteDoc(doc(db, 'werfverslagen', id));
+            showToast('Werfverslag verwijderd');
+          } catch (err) {
+            showToast('Verwijderen mislukt.', true);
+          }
+        });
+      } else if (action === 'delete-mat') {
+        askConfirm('Materiaal verwijderen', 'Dit materiaal uit de gedeelde lijst verwijderen?', async () => {
+          try {
+            await deleteDoc(doc(db, 'materialen', id));
+            showToast('Materiaal verwijderd');
+          } catch (err) {
+            showToast('Verwijderen mislukt.', true);
+          }
+        });
+      }
+    });
+
+    // Materiaal checkbox toggle
+    document.addEventListener('change', async (e) => {
+      if (e.target.matches('input[data-action="toggle-mat"]')) {
+        const id = e.target.dataset.id;
+        const checked = e.target.checked;
+        try {
+          await updateDoc(doc(db, 'materialen', id), { done: checked });
+          showToast(checked ? 'Materiaal afgevinkt!' : 'Materiaal terug opengezet');
+        } catch (err) {
+          showToast('Bijwerken mislukt.', true);
+          e.target.checked = !checked;
+        }
+      }
+    });
+
+    // Lightbox sluiten
+    const closeLightbox = () => {
+      const m = document.getElementById('lightboxModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    };
+    document.getElementById('btnCloseLightbox').addEventListener('click', closeLightbox);
+    document.getElementById('lightboxModal').addEventListener('click', (e) => {
+      if (e.target.id === 'lightboxModal') closeLightbox();
+    });
+
+    // Confirm modal
+    const closeConfirm = () => {
+      const m = document.getElementById('confirmModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      confirmCallback = null;
+    };
+    document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
+    document.getElementById('btnConfirmOk').addEventListener('click', () => {
+      if (typeof confirmCallback === 'function') confirmCallback();
+      closeConfirm();
+    });
+
+    // Back-up modal
+    const openBackup = () => {
+      const m = document.getElementById('backupModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    };
+    const closeBackup = () => {
+      const m = document.getElementById('backupModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    };
+    document.getElementById('btnOpenBackup').addEventListener('click', openBackup);
+    document.getElementById('btnCloseBackup').addEventListener('click', closeBackup);
+    document.getElementById('backupModal').addEventListener('click', (e) => {
+      if (e.target.id === 'backupModal') closeBackup();
+    });
+
+    // JSON Export
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      const exportData = {
+        exportedAt: new Date().toISOString(),
+        werfverslagen: state.reports,
+        materialen: state.materials
+      };
+      const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `debouw-backup-${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Back-up gedownload!');
+    });
+
+    // JSON Import naar Firestore
+    document.getElementById('inputImportJson').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const reps = Array.isArray(parsed.werfverslagen) ? parsed.werfverslagen : (Array.isArray(parsed.reports) ? parsed.reports : []);
+          const mats = Array.isArray(parsed.materialen) ? parsed.materialen : (Array.isArray(parsed.materials) ? parsed.materials : []);
+
+          let count = 0;
+          for (const r of reps) {
+            await addDoc(verslagenRef, {
+              date: r.date || new Date().toISOString().split('T')[0],
+              phase: r.phase || r.category || 'Algemeen',
+              title: r.title || 'Geïmporteerd verslag',
+              description: r.description || '',
+              status: r.status === 'Afgewerkt' ? 'Afgewerkt' : 'Open',
+              photos: Array.isArray(r.photos) ? r.photos.slice(0, 3) : [],
+              createdAtMs: r.createdAtMs || Date.now(),
+              createdAt: serverTimestamp()
+            });
+            count++;
+          }
+          for (const m of mats) {
+            await addDoc(materialenRef, {
+              name: m.name || 'Geïmporteerd materiaal',
+              qty: Number(m.qty) || 1,
+              unit: m.unit || 'stuks',
+              phase: m.phase || m.category || 'Algemeen',
+              note: m.note || '',
+              done: Boolean(m.done),
+              createdAtMs: m.createdAtMs || Date.now(),
+              createdAt: serverTimestamp()
+            });
+            count++;
+          }
+          closeBackup();
+          showToast(`${count} items geïmporteerd in de cloud!`);
+        } catch (err) {
+          console.error(err);
+          showToast('Kon JSON-bestand niet importeren.', true);
+        } finally {
+          e.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    });
+  </script>
+</body>
+</html>
