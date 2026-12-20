@@ -4,88 +4,107 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>DeBouw — Dorien & Brandon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              500: '#d97706',
+              600: '#b45309',
+              900: '#0f172a',
+            }
+          }
+        }
+      }
+    }
+  </script>
   <style>
-    body { -webkit-tap-highlight-color: transparent; }
+    body { -webkit-tap-highlight-color: transparent; font-family: 'Inter', system-ui, sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
     /* PRINT / PDF STYLES */
     @media print {
-      body {
-        background: white !important;
-        padding-bottom: 0 !important;
-      }
-      .no-print, header, nav, #report-form-card, #material-form-card, #user-modal, #img-modal, #edit-modal {
+      body { background: #ffffff !important; padding-bottom: 0 !important; }
+      .no-print, header, nav, #stats-row, #phase-filters, #user-modal, #img-modal, #create-report-modal, #edit-modal, #create-mat-modal {
         display: none !important;
       }
-      #print-header {
-        display: block !important;
-      }
-      main {
-        max-width: 100% !important;
-        padding: 0 !important;
-        margin: 0 !important;
-      }
+      #print-header { display: block !important; }
+      main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
       .print-card {
-        border: 1px solid #cbd5e1 !important;
+        border: 1px solid #e2e8f0 !important;
         box-shadow: none !important;
         break-inside: avoid;
         page-break-inside: avoid;
-        margin-bottom: 12px !important;
+        margin-bottom: 14px !important;
+        border-radius: 12px !important;
       }
-      body.printing-single .report-card:not(.print-target) {
-        display: none !important;
-      }
-      body.printing-single #tab-verslagen,
-      body.printing-single #tab-afgewerkt {
-        display: block !important;
-      }
-      img.print-photo {
-        width: 140px !important;
-        height: 140px !important;
-        object-fit: cover !important;
-      }
+      body.printing-single .report-card:not(.print-target) { display: none !important; }
+      body.printing-single #tab-verslagen, body.printing-single #tab-afgewerkt { display: block !important; }
+      img.print-photo { width: 150px !important; height: 150px !important; object-fit: cover !important; }
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen pb-24">
+<body class="bg-[#F6F7F9] text-slate-900 min-h-screen pb-28 antialiased">
 
-  <!-- PRINT HEADER (alleen zichtbaar in PDF/print) -->
-  <div id="print-header" class="hidden mb-4 pb-3 border-b-2 border-slate-900">
-    <h1 class="text-2xl font-bold text-slate-900">🏗️ DeBouw — Werfverslag</h1>
-    <p id="print-meta" class="text-sm text-slate-600 mt-1">Dorien & Brandon</p>
+  <!-- PRINT HEADER -->
+  <div id="print-header" class="hidden mb-6 pb-4 border-b border-slate-900">
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">DeBouw — Werfverslag</h1>
+        <p id="print-meta" class="text-xs text-slate-500 mt-1">Dorien & Brandon</p>
+      </div>
+      <div class="text-xs font-semibold uppercase tracking-widest text-slate-400">Bouwdossier</div>
+    </div>
   </div>
 
   <!-- PROFIELKEUZE OVERLAY (DORIEN OF BRANDON) -->
-  <div id="user-modal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 text-center">
-      <div class="w-14 h-14 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center text-3xl mx-auto mb-4">🏗️</div>
-      <h2 class="text-2xl font-bold text-slate-900 mb-1">Wie ben jij?</h2>
-      <p class="text-sm text-slate-500 mb-6">Kies je naam zodat we bij elk verslag en materiaal zien wie het heeft toegevoegd.</p>
+  <div id="user-modal" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-md flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-7 border border-slate-100">
+      <div class="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center mb-5 shadow-sm">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
+      </div>
+      <h2 class="text-xl font-bold tracking-tight text-slate-900">Welkom bij DeBouw</h2>
+      <p class="text-sm text-slate-500 mt-1 mb-6 leading-relaxed">Selecteer je profiel zodat elke notitie, foto en materiaallijst op de juiste naam staat.</p>
       <div class="grid grid-cols-2 gap-3">
-        <button onclick="selectUser('Dorien')" class="flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-pink-200 bg-pink-50 hover:bg-pink-100 active:scale-95 transition">
-          <span class="w-12 h-12 rounded-full bg-pink-500 text-white font-bold text-xl flex items-center justify-center mb-2">D</span>
-          <span class="font-bold text-pink-900">Dorien</span>
+        <button onclick="selectUser('Dorien')" class="group flex flex-col items-center p-4 rounded-2xl border border-slate-200 hover:border-pink-400 hover:bg-pink-50/60 transition active:scale-[0.98]">
+          <span class="w-12 h-12 rounded-full bg-pink-500 text-white font-semibold text-lg flex items-center justify-center mb-2.5 shadow-sm group-hover:scale-105 transition">D</span>
+          <span class="font-semibold text-sm text-slate-900">Dorien</span>
         </button>
-        <button onclick="selectUser('Brandon')" class="flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-blue-200 bg-blue-50 hover:bg-blue-100 active:scale-95 transition">
-          <span class="w-12 h-12 rounded-full bg-blue-600 text-white font-bold text-xl flex items-center justify-center mb-2">B</span>
-          <span class="font-bold text-blue-900">Brandon</span>
+        <button onclick="selectUser('Brandon')" class="group flex flex-col items-center p-4 rounded-2xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/60 transition active:scale-[0.98]">
+          <span class="w-12 h-12 rounded-full bg-blue-600 text-white font-semibold text-lg flex items-center justify-center mb-2.5 shadow-sm group-hover:scale-105 transition">B</span>
+          <span class="font-semibold text-sm text-slate-900">Brandon</span>
         </button>
       </div>
     </div>
   </div>
 
-  <!-- BEWERK VERSLAG MODAL -->
-  <div id="edit-modal" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-5 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="font-bold text-lg text-slate-900">Werfverslag bewerken</h2>
-        <button onclick="closeEditModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none px-1">✕</button>
+  <!-- NIEUW VERSLAG MODAL -->
+  <div id="create-report-modal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4 hidden">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-w-lg w-full p-6 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h2 class="font-bold text-lg tracking-tight text-slate-900">Nieuw werfverslag</h2>
+          <p class="text-xs text-slate-500">Voeg een update, afspraak of foto's toe.</p>
+        </div>
+        <button onclick="closeCreateReportModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-sm transition">✕</button>
       </div>
-      <form id="edit-form" class="space-y-3">
-        <input type="hidden" id="edit-id" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <input type="text" id="edit-title" placeholder="Titel" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
-          <select id="edit-phase" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+      <form id="report-form" class="space-y-4">
+        <div class="space-y-1.5">
+          <label class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Titel</label>
+          <input type="text" id="report-title" placeholder="Bijv. Controle bekisting gelijkvloers" required class="w-full rounded-xl border border-slate-200 bg-slate-50 focus:bg-white px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-slate-900 focus:border-slate-900 outline-none transition" />
+        </div>
+        <div class="space-y-1.5">
+          <label class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Bouwfase</label>
+          <select id="report-phase" class="w-full rounded-xl border border-slate-200 bg-slate-50 focus:bg-white px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none transition">
             <option value="Algemeen">Algemeen</option>
             <option value="Grondwerken">Grondwerken</option>
             <option value="Ruwbouw">Ruwbouw</option>
@@ -94,22 +113,69 @@
             <option value="Afwerking">Afwerking</option>
           </select>
         </div>
-        <textarea id="edit-notes" rows="4" placeholder="Notities, opmerkingen of afspraken..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 outline-none"></textarea>
+        <div class="space-y-1.5">
+          <label class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Notities</label>
+          <textarea id="report-notes" rows="4" placeholder="Beschrijf wat er uitgevoerd is, opmerkingen voor de aannemer, afspraken..." class="w-full rounded-xl border border-slate-200 bg-slate-50 focus:bg-white px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none transition"></textarea>
+        </div>
+        <div class="space-y-2">
+          <label class="text-xs font-semibold text-slate-600 uppercase tracking-wider block">Foto's (max 3)</label>
+          <div id="photo-preview" class="flex gap-2.5 flex-wrap"></div>
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer bg-slate-100 hover:bg-slate-200 px-3.5 py-2.5 rounded-xl transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+            <span>Foto's uploaden</span>
+            <input type="file" id="report-photos" accept="image/*" multiple class="hidden" />
+          </label>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeCreateReportModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Annuleren</button>
+          <button type="submit" id="report-submit-btn" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 transition shadow-sm">
+            Verslag opslaan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Foto's (max 3)</label>
-          <div id="edit-photo-preview" class="flex gap-2 flex-wrap mb-2"></div>
-          <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-xl w-fit">
-            <span>📷 Foto toevoegen</span>
+  <!-- BEWERK VERSLAG MODAL -->
+  <div id="edit-modal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4 hidden">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-w-lg w-full p-6 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-5">
+        <h2 class="font-bold text-lg tracking-tight text-slate-900">Verslag bewerken</h2>
+        <button onclick="closeEditModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-sm transition">✕</button>
+      </div>
+      <form id="edit-form" class="space-y-4">
+        <input type="hidden" id="edit-id" />
+        <div class="space-y-1.5">
+          <label class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Titel</label>
+          <input type="text" id="edit-title" required class="w-full rounded-xl border border-slate-200 bg-slate-50 focus:bg-white px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none transition" />
+        </div>
+        <div class="space-y-1.5">
+          <label class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Bouwfase</label>
+          <select id="edit-phase" class="w-full rounded-xl border border-slate-200 bg-slate-50 focus:bg-white px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none transition">
+            <option value="Algemeen">Algemeen</option>
+            <option value="Grondwerken">Grondwerken</option>
+            <option value="Ruwbouw">Ruwbouw</option>
+            <option value="Dak & Ramen">Dak & Ramen</option>
+            <option value="Technieken">Technieken</option>
+            <option value="Afwerking">Afwerking</option>
+          </select>
+        </div>
+        <div class="space-y-1.5">
+          <label class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Notities</label>
+          <textarea id="edit-notes" rows="4" class="w-full rounded-xl border border-slate-200 bg-slate-50 focus:bg-white px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none transition"></textarea>
+        </div>
+        <div class="space-y-2">
+          <label class="text-xs font-semibold text-slate-600 uppercase tracking-wider block">Foto's (max 3)</label>
+          <div id="edit-photo-preview" class="flex gap-2.5 flex-wrap"></div>
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer bg-slate-100 hover:bg-slate-200 px-3.5 py-2.5 rounded-xl transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+            <span>Foto toevoegen</span>
             <input type="file" id="edit-photos-input" accept="image/*" multiple class="hidden" />
           </label>
         </div>
-
         <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-          <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
-            Annuleren
-          </button>
-          <button type="submit" id="edit-submit-btn" class="px-5 py-2 rounded-xl text-sm font-bold text-slate-950 bg-amber-500 hover:bg-amber-600 transition">
+          <button type="button" onclick="closeEditModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Annuleren</button>
+          <button type="submit" id="edit-submit-btn" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 transition shadow-sm">
             Wijzigingen opslaan
           </button>
         </div>
@@ -117,127 +183,152 @@
     </div>
   </div>
 
+  <!-- NIEUW MATERIAAL MODAL -->
+  <div id="create-mat-modal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4 hidden">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-w-md w-full p-6">
+      <div class="flex items-center justify-between mb-5">
+        <h2 class="font-bold text-lg tracking-tight text-slate-900">Materiaal toevoegen</h2>
+        <button onclick="closeCreateMatModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-sm transition">✕</button>
+      </div>
+      <form id="material-form" class="space-y-4">
+        <div class="space-y-1.5">
+          <label class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Omschrijving</label>
+          <input type="text" id="mat-name" placeholder="Bijv. Cementzakken 25kg" required class="w-full rounded-xl border border-slate-200 bg-slate-50 focus:bg-white px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1.5">
+            <label class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Aantal</label>
+            <input type="number" id="mat-qty" value="1" min="1" step="any" class="w-full rounded-xl border border-slate-200 bg-slate-50 focus:bg-white px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none" />
+          </div>
+          <div class="space-y-1.5">
+            <label class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Eenheid</label>
+            <input type="text" id="mat-unit" placeholder="stuks, m², zakken" class="w-full rounded-xl border border-slate-200 bg-slate-50 focus:bg-white px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none" />
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <label class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Opmerking (optioneel)</label>
+          <input type="text" id="mat-note" placeholder="Winkel, merk, kleurcode..." class="w-full rounded-xl border border-slate-200 bg-slate-50 focus:bg-white px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeCreateMatModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Annuleren</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 transition shadow-sm">
+            Toevoegen
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- HEADER -->
-  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
-    <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <span class="text-xl">🏗️</span>
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
+        </div>
         <div>
-          <h1 class="font-bold text-lg leading-tight">DeBouw</h1>
-          <div class="flex items-center gap-1.5 text-xs text-slate-300">
-            <span id="live-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-            <span id="live-text">Verbinden...</span>
+          <h1 class="font-bold text-base tracking-tight text-slate-900 leading-none">DeBouw</h1>
+          <div class="flex items-center gap-1.5 mt-1">
+            <span id="live-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+            <span id="live-text" class="text-[11px] font-medium text-slate-500">Verbinden...</span>
           </div>
         </div>
       </div>
-      <button onclick="openUserModal()" id="current-user-btn" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-700 transition">
-        <span id="current-user-avatar" class="w-5 h-5 rounded-full bg-slate-500 text-white flex items-center justify-center text-[10px]">?</span>
-        <span id="current-user-name">Kies naam</span>
+
+      <button onclick="openUserModal()" class="flex items-center gap-2 bg-slate-50 hover:bg-slate-100 border border-slate-200/90 px-3 py-1.5 rounded-full transition">
+        <span id="current-user-avatar" class="w-6 h-6 rounded-full bg-slate-400 text-white flex items-center justify-center text-[11px] font-semibold">?</span>
+        <span id="current-user-name" class="text-xs font-semibold text-slate-700 pr-0.5">Kies profiel</span>
       </button>
     </div>
   </header>
 
-  <main class="max-w-2xl mx-auto px-4 py-5 space-y-5">
+  <main class="max-w-3xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- KPI / STATISTIEKEN -->
+    <section id="stats-row" class="grid grid-cols-3 gap-2.5 sm:gap-3.5 no-print">
+      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <p class="text-[11px] font-medium text-slate-500">Open punten</p>
+        <p id="stat-open" class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mt-1">0</p>
+      </div>
+      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <p class="text-[11px] font-medium text-slate-500">Afgewerkt</p>
+        <p id="stat-done" class="text-xl sm:text-2xl font-bold tracking-tight text-emerald-600 mt-1">0</p>
+      </div>
+      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <p class="text-[11px] font-medium text-slate-500">Materialen</p>
+        <p id="stat-mats" class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mt-1">0</p>
+      </div>
+    </section>
 
     <!-- TAB: VERSLAGEN -->
     <section id="tab-verslagen" class="space-y-4">
-      <div id="report-form-card" class="bg-white rounded-2xl shadow-sm p-4 border border-slate-200">
-        <h2 class="font-bold text-base mb-3">Nieuw werfverslag</h2>
-        <form id="report-form" class="space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <input type="text" id="report-title" placeholder="Titel (bijv. Ruwbouw gelijkvloers)" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
-            <select id="report-phase" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-amber-500 outline-none">
-              <option value="Algemeen">Algemeen</option>
-              <option value="Grondwerken">Grondwerken</option>
-              <option value="Ruwbouw">Ruwbouw</option>
-              <option value="Dak & Ramen">Dak & Ramen</option>
-              <option value="Technieken">Technieken</option>
-              <option value="Afwerking">Afwerking</option>
-            </select>
-          </div>
-          <textarea id="report-notes" rows="3" placeholder="Notities, opmerkingen of afspraken..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 outline-none"></textarea>
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-xl w-fit">
-              <span>📷 Foto's toevoegen (max 3)</span>
-              <input type="file" id="report-photos" accept="image/*" multiple class="hidden" />
-            </label>
-            <button type="submit" id="report-submit-btn" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-sm px-5 py-2.5 rounded-xl transition">
-              Verslag opslaan
-            </button>
-          </div>
-          <div id="photo-preview" class="flex gap-2 flex-wrap"></div>
-        </form>
+      <div class="flex items-center justify-between gap-2 no-print">
+        <h2 class="font-bold text-lg tracking-tight text-slate-900">Werfverslagen</h2>
+        <div class="flex items-center gap-2">
+          <button onclick="printAllReports('Openstaande werfverslagen')" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-semibold text-xs px-3 py-2 rounded-xl transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z"/></svg>
+            <span class="hidden sm:inline">PDF</span>
+          </button>
+          <button onclick="openCreateReportModal()" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs px-3.5 py-2 rounded-xl shadow-sm transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+            <span>Nieuw verslag</span>
+          </button>
+        </div>
       </div>
 
-      <div class="flex items-center justify-between no-print">
-        <h2 class="font-bold text-sm text-slate-600 uppercase tracking-wide">Openstaande verslagen</h2>
-        <button onclick="printAllReports('Openstaande werfverslagen')" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold text-xs px-3 py-1.5 rounded-xl shadow-sm transition">
-          <span>📄</span>
-          <span>PDF / Afdrukken</span>
-        </button>
-      </div>
+      <!-- FASE FILTER PILLS -->
+      <div id="phase-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 no-print"></div>
 
-      <div id="reports-list" class="space-y-3"></div>
+      <div id="reports-list" class="space-y-3.5"></div>
     </section>
 
     <!-- TAB: MATERIALEN -->
     <section id="tab-materialen" class="space-y-4 hidden">
-      <div id="material-form-card" class="bg-white rounded-2xl shadow-sm p-4 border border-slate-200">
-        <h2 class="font-bold text-base mb-3">Materiaal toevoegen</h2>
-        <form id="material-form" class="space-y-3">
-          <input type="text" id="mat-name" placeholder="Materiaal (bijv. Zakken cement, schroeven...)" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
-          <div class="grid grid-cols-2 gap-3">
-            <input type="number" id="mat-qty" placeholder="Aantal" value="1" min="1" step="any" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
-            <input type="text" id="mat-unit" placeholder="Eenheid (stuks, m², zakken...)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
-          </div>
-          <input type="text" id="mat-note" placeholder="Optionele opmerking (winkel, merk, kleur...)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
-          <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-sm px-5 py-2.5 rounded-xl transition">
-            Toevoegen aan lijst
-          </button>
-        </form>
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="font-bold text-lg tracking-tight text-slate-900">Materialenlijst</h2>
+        <button onclick="openCreateMatModal()" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs px-3.5 py-2 rounded-xl shadow-sm transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+          <span>Materiaal</span>
+        </button>
       </div>
-
       <div id="materials-list" class="space-y-2.5"></div>
     </section>
 
     <!-- TAB: AFGEWERKT -->
     <section id="tab-afgewerkt" class="space-y-4 hidden">
-      <div class="bg-white rounded-2xl shadow-sm p-4 border border-slate-200 flex items-center justify-between gap-3 no-print">
-        <div>
-          <h2 class="font-bold text-base">Afgewerkte punten</h2>
-          <p class="text-xs text-slate-500">Alle werfverslagen die als klaar zijn gemarkeerd.</p>
-        </div>
-        <button onclick="printAllReports('Afgewerkte werfverslagen')" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold text-xs px-3 py-1.5 rounded-xl shadow-sm transition shrink-0">
-          <span>📄</span>
+      <div class="flex items-center justify-between gap-2 no-print">
+        <h2 class="font-bold text-lg tracking-tight text-slate-900">Afgewerkt</h2>
+        <button onclick="printAllReports('Afgewerkte werfverslagen')" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-semibold text-xs px-3 py-2 rounded-xl transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z"/></svg>
           <span>PDF</span>
         </button>
       </div>
-      <div id="done-list" class="space-y-3"></div>
+      <div id="done-list" class="space-y-3.5"></div>
     </section>
 
   </main>
 
   <!-- MOBIELE NAVIGATIE -->
-  <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30">
-    <div class="max-w-2xl mx-auto grid grid-cols-3">
-      <button onclick="switchTab('verslagen')" id="nav-verslagen" class="py-3 flex flex-col items-center gap-0.5 text-amber-600 font-bold text-xs">
-        <span class="text-lg">📝</span>
+  <nav class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200/80 z-30">
+    <div class="max-w-3xl mx-auto grid grid-cols-3">
+      <button onclick="switchTab('verslagen')" id="nav-verslagen" class="py-3 flex flex-col items-center gap-1 text-slate-900 font-semibold text-[11px] transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
         <span>Verslagen</span>
       </button>
-      <button onclick="switchTab('materialen')" id="nav-materialen" class="py-3 flex flex-col items-center gap-0.5 text-slate-500 font-medium text-xs">
-        <span class="text-lg">🧱</span>
+      <button onclick="switchTab('materialen')" id="nav-materialen" class="py-3 flex flex-col items-center gap-1 text-slate-400 font-medium text-[11px] transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/></svg>
         <span>Materialen</span>
       </button>
-      <button onclick="switchTab('afgewerkt')" id="nav-afgewerkt" class="py-3 flex flex-col items-center gap-0.5 text-slate-500 font-medium text-xs">
-        <span class="text-lg">✅</span>
+      <button onclick="switchTab('afgewerkt')" id="nav-afgewerkt" class="py-3 flex flex-col items-center gap-1 text-slate-400 font-medium text-[11px] transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         <span>Afgewerkt</span>
       </button>
     </div>
   </nav>
 
-  <!-- MODAL VOOR FOTO VERGROTEN -->
-  <div id="img-modal" onclick="this.classList.add('hidden')" class="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4 hidden">
-    <img id="img-modal-src" src="" class="max-w-full max-h-full rounded-xl shadow-2xl" />
+  <!-- FOTO VERGROTEN MODAL -->
+  <div id="img-modal" onclick="this.classList.add('hidden')" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <img id="img-modal-src" src="" class="max-w-full max-h-full rounded-2xl shadow-2xl" />
   </div>
 
   <script type="module">
@@ -258,11 +349,50 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    // Cache voor bewerken
     const reportsCache = new Map();
+    let allReportsData = [];
+    let selectedPhase = 'Alles';
     let editPhotos = [];
+    let selectedPhotos = [];
 
-    // --- PDF / PRINT FUNCTIES ---
+    const PHASES = ['Alles', 'Algemeen', 'Grondwerken', 'Ruwbouw', 'Dak & Ramen', 'Technieken', 'Afwerking'];
+
+    function renderPhaseFilters() {
+      const container = document.getElementById('phase-filters');
+      container.innerHTML = PHASES.map(p => {
+        const active = p === selectedPhase;
+        return `<button onclick="setPhaseFilter('${p}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition border ${
+          active
+            ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+            : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+        }">${p}</button>`;
+      }).join('');
+    }
+
+    window.setPhaseFilter = (phase) => {
+      selectedPhase = phase;
+      renderPhaseFilters();
+      renderReports();
+    };
+    renderPhaseFilters();
+
+    // --- MODALS ---
+    window.openCreateReportModal = () => {
+      if (!currentUser) { openUserModal(); return; }
+      document.getElementById('create-report-modal').classList.remove('hidden');
+    };
+    window.closeCreateReportModal = () => {
+      document.getElementById('create-report-modal').classList.add('hidden');
+    };
+    window.openCreateMatModal = () => {
+      if (!currentUser) { openUserModal(); return; }
+      document.getElementById('create-mat-modal').classList.remove('hidden');
+    };
+    window.closeCreateMatModal = () => {
+      document.getElementById('create-mat-modal').classList.add('hidden');
+    };
+
+    // --- PDF / PRINT ---
     function nowLabel() {
       const d = new Date();
       return d.toLocaleDateString('nl-BE', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
@@ -284,7 +414,7 @@
       if (!card) return;
       card.classList.add('print-target');
       document.body.classList.add('printing-single');
-      document.getElementById('print-meta').textContent = `Verslag: ${title} • Afgedrukt op ${nowLabel()}`;
+      document.getElementById('print-meta').textContent = `${title} • Afgedrukt op ${nowLabel()}`;
       window.print();
       setTimeout(() => {
         document.body.classList.remove('printing-single');
@@ -292,72 +422,49 @@
       }, 500);
     };
 
-    // --- GEBRUIKERSBEHEER (DORIEN / BRANDON) ---
+    // --- PROFIEL (DORIEN / BRANDON) ---
     let currentUser = localStorage.getItem('debouw_user') || null;
-
     function updateUserUI() {
       const nameEl = document.getElementById('current-user-name');
       const avatarEl = document.getElementById('current-user-avatar');
       if (currentUser === 'Dorien') {
         nameEl.textContent = 'Dorien';
         avatarEl.textContent = 'D';
-        avatarEl.className = 'w-5 h-5 rounded-full bg-pink-500 text-white flex items-center justify-center text-[10px] font-bold';
+        avatarEl.className = 'w-6 h-6 rounded-full bg-pink-500 text-white flex items-center justify-center text-[11px] font-semibold';
       } else if (currentUser === 'Brandon') {
         nameEl.textContent = 'Brandon';
         avatarEl.textContent = 'B';
-        avatarEl.className = 'w-5 h-5 rounded-full bg-blue-500 text-white flex items-center justify-center text-[10px] font-bold';
-      } else {
-        nameEl.textContent = 'Kies naam';
-        avatarEl.textContent = '?';
-        avatarEl.className = 'w-5 h-5 rounded-full bg-slate-500 text-white flex items-center justify-center text-[10px]';
+        avatarEl.className = 'w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-[11px] font-semibold';
       }
     }
-
     window.selectUser = (name) => {
       currentUser = name;
       localStorage.setItem('debouw_user', name);
       document.getElementById('user-modal').classList.add('hidden');
       updateUserUI();
     };
-
-    window.openUserModal = () => {
-      document.getElementById('user-modal').classList.remove('hidden');
-    };
-
-    if (!currentUser) {
-      openUserModal();
-    } else {
-      updateUserUI();
-    }
+    window.openUserModal = () => document.getElementById('user-modal').classList.remove('hidden');
+    if (!currentUser) openUserModal(); else updateUserUI();
 
     // --- HELPERS ---
     function formatDateTime(ts, fallbackStr) {
-      if (ts && typeof ts.toDate === 'function') {
-        const d = ts.toDate();
-        return d.toLocaleDateString('nl-BE', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
-               ' om ' +
-               d.toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' });
-      }
-      if (fallbackStr) {
-        const d = new Date(fallbackStr);
-        if (!isNaN(d)) {
-          return d.toLocaleDateString('nl-BE', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
-                 ' om ' +
-                 d.toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' });
-        }
-      }
-      return 'Zojuist';
+      let d = null;
+      if (ts && typeof ts.toDate === 'function') d = ts.toDate();
+      else if (fallbackStr) d = new Date(fallbackStr);
+      if (!d || isNaN(d)) return 'Zojuist';
+      return d.toLocaleDateString('nl-BE', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
+             ' • ' + d.toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' });
     }
 
     function authorBadge(author) {
       const name = author || 'Onbekend';
       if (name === 'Dorien') {
-        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-pink-100 text-pink-800"><span class="w-1.5 h-1.5 rounded-full bg-pink-500"></span>Dorien</span>`;
+        return `<span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700"><span class="w-4 h-4 rounded-full bg-pink-500 text-white text-[9px] font-bold flex items-center justify-center">D</span>Dorien</span>`;
       }
       if (name === 'Brandon') {
-        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-800"><span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>Brandon</span>`;
+        return `<span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700"><span class="w-4 h-4 rounded-full bg-blue-600 text-white text-[9px] font-bold flex items-center justify-center">B</span>Brandon</span>`;
       }
-      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">${name}</span>`;
+      return `<span class="text-xs text-slate-500">${name}</span>`;
     }
 
     window.switchTab = (tab) => {
@@ -365,11 +472,11 @@
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById(`nav-${t}`);
         if (t === tab) {
-          btn.classList.add('text-amber-600', 'font-bold');
-          btn.classList.remove('text-slate-500', 'font-medium');
+          btn.classList.remove('text-slate-400', 'font-medium');
+          btn.classList.add('text-slate-900', 'font-semibold');
         } else {
-          btn.classList.remove('text-amber-600', 'font-bold');
-          btn.classList.add('text-slate-500', 'font-medium');
+          btn.classList.remove('text-slate-900', 'font-semibold');
+          btn.classList.add('text-slate-400', 'font-medium');
         }
       });
     };
@@ -379,7 +486,7 @@
       document.getElementById('img-modal').classList.remove('hidden');
     };
 
-    // --- BEWERKEN VAN WERFVERSLAGEN ---
+    // --- BEWERKEN ---
     function renderEditPhotos() {
       const container = document.getElementById('edit-photo-preview');
       container.innerHTML = '';
@@ -388,17 +495,12 @@
         wrap.className = 'relative w-16 h-16';
         wrap.innerHTML = `
           <img src="${src}" class="w-16 h-16 object-cover rounded-xl border border-slate-200" />
-          <button type="button" onclick="removeEditPhoto(${index})" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center shadow">✕</button>
+          <button type="button" onclick="removeEditPhoto(${index})" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center shadow">✕</button>
         `;
         container.appendChild(wrap);
       });
     }
-
-    window.removeEditPhoto = (index) => {
-      editPhotos.splice(index, 1);
-      renderEditPhotos();
-    };
-
+    window.removeEditPhoto = (index) => { editPhotos.splice(index, 1); renderEditPhotos(); };
     window.openEditModal = (id) => {
       const r = reportsCache.get(id);
       if (!r) return;
@@ -408,24 +510,15 @@
       document.getElementById('edit-notes').value = r.notes || '';
       editPhotos = Array.isArray(r.photos) ? [...r.photos] : [];
       renderEditPhotos();
-      document.getElementById('edit-photos-input').value = '';
       document.getElementById('edit-modal').classList.remove('hidden');
     };
-
-    window.closeEditModal = () => {
-      document.getElementById('edit-modal').classList.add('hidden');
-    };
+    window.closeEditModal = () => document.getElementById('edit-modal').classList.add('hidden');
 
     document.getElementById('edit-photos-input').addEventListener('change', async (e) => {
       const remaining = 3 - editPhotos.length;
-      if (remaining <= 0) {
-        alert('Je kunt maximaal 3 foto’s per verslag toevoegen. Verwijder eerst een foto.');
-        return;
-      }
-      const files = Array.from(e.target.files).slice(0, remaining);
-      for (const file of files) {
-        const compressed = await compressImage(file, 900, 0.72);
-        editPhotos.push(compressed);
+      if (remaining <= 0) { alert('Maximaal 3 foto’s per verslag.'); return; }
+      for (const file of Array.from(e.target.files).slice(0, remaining)) {
+        editPhotos.push(await compressImage(file, 900, 0.72));
       }
       renderEditPhotos();
       e.target.value = '';
@@ -455,13 +548,11 @@
     });
 
     // --- FOTO COMPRESSIE ---
-    let selectedPhotos = [];
     document.getElementById('report-photos').addEventListener('change', async (e) => {
       const files = Array.from(e.target.files).slice(0, 3);
       selectedPhotos = [];
       const preview = document.getElementById('photo-preview');
       preview.innerHTML = '';
-
       for (const file of files) {
         const compressed = await compressImage(file, 900, 0.72);
         selectedPhotos.push(compressed);
@@ -491,76 +582,102 @@
       });
     }
 
-    // --- LIVE VERBINDING & VERSLAGEN ---
-    const reportsRef = collection(db, 'reports');
-    onSnapshot(query(reportsRef, orderBy('createdAt', 'desc')), (snapshot) => {
-      document.getElementById('live-dot').className = 'w-2 h-2 rounded-full bg-emerald-400';
-      document.getElementById('live-text').textContent = 'Live';
-
+    // --- RENDER VERSLAGEN ---
+    function renderReports() {
       const activeContainer = document.getElementById('reports-list');
       const doneContainer = document.getElementById('done-list');
       activeContainer.innerHTML = '';
       doneContainer.innerHTML = '';
-      reportsCache.clear();
 
-      let activeCount = 0, doneCount = 0;
+      let activeCount = 0, doneCount = 0, visibleActive = 0;
 
-      snapshot.forEach((docSnap) => {
-        const r = docSnap.data();
-        const id = docSnap.id;
-        reportsCache.set(id, r);
+      allReportsData.forEach(({ id, r }) => {
+        if (r.done) doneCount++; else activeCount++;
+
+        if (!r.done && selectedPhase !== 'Alles' && (r.phase || 'Algemeen') !== selectedPhase) {
+          return;
+        }
+        if (!r.done) visibleActive++;
 
         const dateLabel = formatDateTime(r.createdAt, r.createdIso);
         const editedHtml = r.updatedIso
-          ? `<span class="text-[10px] text-slate-400 italic">(bewerkt door ${r.updatedBy || 'onbekend'} op ${formatDateTime(null, r.updatedIso)})</span>`
+          ? `<span class="text-[11px] text-slate-400">· bewerkt door ${r.updatedBy || 'onbekend'}</span>`
           : '';
         const photosHtml = (r.photos || []).map(p =>
-          `<img src="${p}" onclick="openImage('${p}')" class="print-photo w-20 h-20 object-cover rounded-xl border border-slate-200 cursor-pointer hover:opacity-90" />`
+          `<img src="${p}" onclick="openImage('${p}')" class="print-photo w-24 h-24 object-cover rounded-xl border border-slate-200/80 cursor-pointer hover:opacity-90 transition" />`
         ).join('');
 
-        const card = document.createElement('div');
+        const card = document.createElement('article');
         card.id = `report-card-${id}`;
-        card.className = 'report-card print-card bg-white rounded-2xl shadow-sm p-4 border border-slate-200 space-y-2.5';
+        card.className = 'report-card print-card bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden';
         card.innerHTML = `
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <span class="inline-block text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md mb-1">${r.phase || 'Algemeen'}</span>
-              <h3 class="font-bold text-base leading-snug ${r.done ? 'line-through text-slate-400' : ''}">${r.title || 'Zonder titel'}</h3>
+          <div class="p-4 sm:p-5 space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="space-y-1.5 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="inline-flex items-center text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${r.phase || 'Algemeen'}</span>
+                  ${r.done ? '<span class="inline-flex items-center text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">Afgewerkt</span>' : ''}
+                </div>
+                <h3 class="font-semibold text-[15px] leading-snug text-slate-900 ${r.done ? 'line-through text-slate-400' : ''}">${r.title || 'Zonder titel'}</h3>
+              </div>
+              <button onclick="deleteReport('${id}')" class="no-print w-7 h-7 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center transition text-xs shrink-0" title="Verwijderen">✕</button>
             </div>
-            <button onclick="deleteReport('${id}')" class="no-print text-slate-400 hover:text-red-500 text-xs px-2 py-1" title="Verwijderen">✕</button>
+            ${r.notes ? `<p class="text-sm text-slate-600 leading-relaxed whitespace-pre-line">${r.notes}</p>` : ''}
+            ${photosHtml ? `<div class="flex gap-2 flex-wrap pt-1">${photosHtml}</div>` : ''}
           </div>
-          ${r.notes ? `<p class="text-sm text-slate-600 whitespace-pre-line">${r.notes}</p>` : ''}
-          ${photosHtml ? `<div class="flex gap-2 flex-wrap pt-1">${photosHtml}</div>` : ''}
-          <div class="flex items-center justify-between pt-2 border-t border-slate-100 gap-2 flex-wrap">
+          <div class="px-4 sm:px-5 py-3 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between gap-3 flex-wrap">
             <div class="flex items-center gap-2 flex-wrap">
               ${authorBadge(r.author)}
               <span class="text-[11px] text-slate-400">${dateLabel}</span>
               ${editedHtml}
             </div>
             <div class="flex items-center gap-1.5 no-print">
-              <button onclick="openEditModal('${id}')" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-900 hover:bg-amber-200 transition" title="Verslag bewerken">
-                ✏️ Bewerk
-              </button>
-              <button onclick="printSingleReport('${id}')" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition" title="Afdrukken of opslaan als PDF">
-                🖨️ PDF
-              </button>
-              <button onclick="toggleReportDone('${id}', ${!r.done})" class="text-xs font-semibold px-3 py-1.5 rounded-lg transition ${r.done ? 'bg-slate-100 text-slate-600 hover:bg-slate-200' : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'}">
-                ${r.done ? 'Heropenen' : '✓ Afgewerkt'}
-              </button>
+              <button onclick="openEditModal('${id}')" class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">Bewerk</button>
+              <button onclick="printSingleReport('${id}')" class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">PDF</button>
+              <button onclick="toggleReportDone('${id}', ${!r.done})" class="text-xs font-semibold px-3 py-1.5 rounded-lg transition ${
+                r.done
+                  ? 'bg-slate-200/80 text-slate-700 hover:bg-slate-300/70'
+                  : 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm'
+              }">${r.done ? 'Heropenen' : 'Klaar'}</button>
             </div>
           </div>
         `;
 
-        if (r.done) { doneContainer.appendChild(card); doneCount++; }
-        else { activeContainer.appendChild(card); activeCount++; }
+        if (r.done) doneContainer.appendChild(card);
+        else activeContainer.appendChild(card);
       });
 
-      if (activeCount === 0) activeContainer.innerHTML = '<p class="text-center text-sm text-slate-400 py-8">Nog geen openstaande werfverslagen.</p>';
-      if (doneCount === 0) doneContainer.innerHTML = '<p class="text-center text-sm text-slate-400 py-8">Nog geen afgewerkte verslagen.</p>';
-    }, (err) => {
-      document.getElementById('live-dot').className = 'w-2 h-2 rounded-full bg-red-500';
-      document.getElementById('live-text').textContent = 'Geen verbinding';
-      console.error(err);
+      document.getElementById('stat-open').textContent = activeCount;
+      document.getElementById('stat-done').textContent = doneCount;
+
+      if (visibleActive === 0) {
+        activeContainer.innerHTML = `
+          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+            <p class="text-sm font-medium text-slate-600">Geen openstaande verslagen in "${selectedPhase}".</p>
+            <button onclick="openCreateReportModal()" class="mt-3 text-xs font-semibold text-slate-900 underline underline-offset-4">Nieuw verslag toevoegen</button>
+          </div>`;
+      }
+      if (doneCount === 0) {
+        doneContainer.innerHTML = '<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">Nog geen afgewerkte verslagen.</div>';
+      }
+    }
+
+    // --- LIVE FIRESTORE ---
+    const reportsRef = collection(db, 'reports');
+    onSnapshot(query(reportsRef, orderBy('createdAt', 'desc')), (snapshot) => {
+      document.getElementById('live-dot').className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+      document.getElementById('live-text').textContent = 'Live gesynchroniseerd';
+      reportsCache.clear();
+      allReportsData = [];
+      snapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+        reportsCache.set(docSnap.id, data);
+        allReportsData.push({ id: docSnap.id, r: data });
+      });
+      renderReports();
+    }, () => {
+      document.getElementById('live-dot').className = 'w-1.5 h-1.5 rounded-full bg-red-500';
+      document.getElementById('live-text').textContent = 'Offline / fout';
     });
 
     document.getElementById('report-form').addEventListener('submit', async (e) => {
@@ -582,6 +699,7 @@
         e.target.reset();
         selectedPhotos = [];
         document.getElementById('photo-preview').innerHTML = '';
+        closeCreateReportModal();
       } catch (err) {
         alert('Fout bij opslaan: ' + err.message);
       } finally {
@@ -589,14 +707,9 @@
       }
     });
 
-    window.toggleReportDone = async (id, done) => {
-      await updateDoc(doc(db, 'reports', id), { done });
-    };
-
+    window.toggleReportDone = async (id, done) => updateDoc(doc(db, 'reports', id), { done });
     window.deleteReport = async (id) => {
-      if (confirm('Dit werfverslag definitief verwijderen?')) {
-        await deleteDoc(doc(db, 'reports', id));
-      }
+      if (confirm('Dit werfverslag definitief verwijderen?')) await deleteDoc(doc(db, 'reports', id));
     };
 
     // --- MATERIALEN ---
@@ -604,29 +717,32 @@
     onSnapshot(query(materialsRef, orderBy('createdAt', 'desc')), (snapshot) => {
       const list = document.getElementById('materials-list');
       list.innerHTML = '';
+      let unchecked = 0;
       if (snapshot.empty) {
-        list.innerHTML = '<p class="text-center text-sm text-slate-400 py-8">De materialenlijst is nog leeg.</p>';
+        document.getElementById('stat-mats').textContent = 0;
+        list.innerHTML = '<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">De materialenlijst is nog leeg.</div>';
         return;
       }
 
       snapshot.forEach((docSnap) => {
         const m = docSnap.data();
         const id = docSnap.id;
+        if (!m.checked) unchecked++;
         const dateLabel = formatDateTime(m.createdAt, m.createdIso);
 
         const el = document.createElement('div');
-        el.className = 'bg-white rounded-2xl shadow-sm p-3.5 border border-slate-200 flex items-start gap-3';
+        el.className = 'bg-white rounded-2xl p-4 border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex items-start gap-3.5';
         el.innerHTML = `
-          <input type="checkbox" ${m.checked ? 'checked' : ''} onchange="toggleMat('${id}', this.checked)" class="mt-1 w-5 h-5 accent-amber-500 rounded cursor-pointer" />
+          <input type="checkbox" ${m.checked ? 'checked' : ''} onchange="toggleMat('${id}', this.checked)" class="mt-0.5 w-5 h-5 accent-slate-900 rounded cursor-pointer" />
           <div class="flex-1 min-w-0">
             <div class="flex items-start justify-between gap-2">
               <p class="font-semibold text-sm ${m.checked ? 'line-through text-slate-400' : 'text-slate-900'}">
-                ${m.name} <span class="font-normal text-slate-500">(${m.qty} ${m.unit || 'stuks'})</span>
+                ${m.name} <span class="font-normal text-slate-500">· ${m.qty} ${m.unit || 'stuks'}</span>
               </p>
-              <button onclick="deleteMat('${id}')" class="text-slate-400 hover:text-red-500 text-xs">✕</button>
+              <button onclick="deleteMat('${id}')" class="text-slate-300 hover:text-red-500 text-xs px-1 transition">✕</button>
             </div>
-            ${m.note ? `<p class="text-xs text-slate-500 mt-0.5">${m.note}</p>` : ''}
-            <div class="flex items-center gap-2 flex-wrap mt-2">
+            ${m.note ? `<p class="text-xs text-slate-500 mt-1">${m.note}</p>` : ''}
+            <div class="flex items-center gap-2 flex-wrap mt-2.5">
               ${authorBadge(m.author)}
               <span class="text-[11px] text-slate-400">${dateLabel}</span>
             </div>
@@ -634,6 +750,7 @@
         `;
         list.appendChild(el);
       });
+      document.getElementById('stat-mats').textContent = unchecked;
     });
 
     document.getElementById('material-form').addEventListener('submit', async (e) => {
@@ -652,19 +769,15 @@
         });
         e.target.reset();
         document.getElementById('mat-qty').value = 1;
+        closeCreateMatModal();
       } catch (err) {
         alert('Fout bij opslaan: ' + err.message);
       }
     });
 
-    window.toggleMat = async (id, checked) => {
-      await updateDoc(doc(db, 'materials', id), { checked });
-    };
-
+    window.toggleMat = async (id, checked) => updateDoc(doc(db, 'materials', id), { checked });
     window.deleteMat = async (id) => {
-      if (confirm('Dit materiaal verwijderen?')) {
-        await deleteDoc(doc(db, 'materials', id));
-      }
+      if (confirm('Dit materiaal verwijderen?')) await deleteDoc(doc(db, 'materials', id));
     };
   </script>
 </body>
