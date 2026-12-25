@@ -25,13 +25,13 @@
     @media print {
       @page { margin: 14mm; }
       body { background: #ffffff !important; color: #0f172a !important; }
-      .no-print, #sidebar, #mobile-header, #mobile-nav, #filter-bar, #empty-state, #user-modal, #report-modal, #mat-modal, #img-modal {
+      .no-print, #sidebar, #mobile-header, #mobile-nav, #filter-bar, #empty-state, #user-modal, #report-modal, #mat-modal, #sold-modal, #img-modal {
         display: none !important;
       }
       #app-shell { display: block !important; height: auto !important; overflow: visible !important; }
       #main-area { display: block !important; padding: 0 !important; overflow: visible !important; }
       #print-area { display: block !important; }
-      #list-view, #detail-panel, #materials-view, #pdf-view { display: none !important; }
+      #list-view, #detail-panel, #materials-view, #sold-view, #pdf-view { display: none !important; }
     }
   </style>
 </head>
@@ -147,6 +147,66 @@
     </div>
   </div>
 
+  <!-- NIEUW / BEWERK VERKOCHT GOED MODAL -->
+  <div id="sold-modal" class="fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center sm:p-4 hidden">
+    <div class="bg-white border border-slate-200 sm:rounded-md w-full max-w-lg max-h-[92vh] flex flex-col">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+        <h2 id="sold-modal-title" class="text-sm font-bold text-slate-900 uppercase tracking-wide">Goed toevoegen</h2>
+        <button onclick="closeSoldModal()" class="text-slate-400 hover:text-slate-900 text-lg leading-none px-1">×</button>
+      </div>
+      <form id="sold-form" class="p-5 space-y-4 overflow-y-auto thin-scroll">
+        <input type="hidden" id="sold-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Verkoopdatum</label>
+            <input type="date" id="sold-date" required class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:border-slate-900 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Categorie</label>
+            <select id="sold-category" class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white focus:border-slate-900 focus:outline-none">
+              <option value="Overschot">Overschot</option>
+              <option value="Gereedschap">Gereedschap</option>
+              <option value="Afbraak / Recup">Afbraak / Recup</option>
+              <option value="Overig">Overig</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Omschrijving / Goederen</label>
+          <input type="text" id="sold-desc" required placeholder="Bijv. Schoren 2m - 3.60m (50 st.)" class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:border-slate-900 focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Koper / Platform</label>
+            <input type="text" id="sold-buyer" placeholder="Bijv. Jan Peeters (2dehands)" class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:border-slate-900 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Status</label>
+            <select id="sold-status" class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white focus:border-slate-900 focus:outline-none">
+              <option value="Betaald & Opgehaald">Betaald & Opgehaald</option>
+              <option value="Gereserveerd">Gereserveerd</option>
+              <option value="In afwachting">In afwachting</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Aankoopprijs (€)</label>
+            <input type="number" id="sold-buy-price" step="0.01" min="0" value="0" required class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:border-slate-900 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Verkoopprijs (€)</label>
+            <input type="number" id="sold-price" step="0.01" min="0" required placeholder="0.00" class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:border-slate-900 focus:outline-none" />
+          </div>
+        </div>
+        <div class="pt-3 border-t border-slate-200 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeSoldModal()" class="px-4 py-2 text-xs font-medium text-slate-600 border border-slate-300 rounded hover:bg-slate-50">Annuleren</button>
+          <button type="submit" id="sold-submit-btn" class="px-4 py-2 text-xs font-semibold text-white bg-emerald-600 rounded hover:bg-emerald-700">Opslaan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- FOTO VERGROTEN MODAL -->
   <div id="img-modal" onclick="this.classList.add('hidden')" class="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4 hidden">
     <img id="img-modal-src" src="" class="max-w-full max-h-full rounded border border-slate-700" />
@@ -173,6 +233,10 @@
         <button onclick="navigate('materialen')" data-nav="materialen" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/50 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/></svg>
           <span>Materialen</span>
+        </button>
+        <button onclick="navigate('verkocht')" data-nav="verkocht" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/50 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/></svg>
+          <span>Verkochte goederen</span>
         </button>
         <button onclick="navigate('afgewerkt')" data-nav="afgewerkt" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/50 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
@@ -312,6 +376,103 @@
           </div>
         </div>
 
+        <!-- VERKOCHTE GOEDEREN VIEW -->
+        <div id="sold-view" class="hidden flex-1 flex flex-col min-w-0 overflow-hidden bg-[#f8fafc] pb-16 md:pb-0">
+          <div class="bg-white border-b border-slate-200 px-4 sm:px-6 py-4 flex items-center justify-between gap-2 shrink-0">
+            <div>
+              <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+                <span class="text-emerald-600 font-semibold">#</span> DEBOUW <span class="text-slate-400 font-semibold">/</span> Verkochte goederen
+              </h1>
+              <p class="text-xs text-slate-500 mt-0.5">Overzicht van verkochte bouwmaterialen, gereedschap, overschotten en recup — Dorien & Brandon Bouw</p>
+            </div>
+            <button onclick="openSoldModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded shrink-0 transition">
+              + Goed toevoegen
+            </button>
+          </div>
+
+          <div class="flex-1 overflow-auto thin-scroll p-3 sm:p-5 space-y-4">
+            <!-- KPI KAARTEN -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="bg-white border border-slate-200 rounded-lg p-4">
+                <p class="text-[11px] font-medium text-slate-500">Totaalbedrag verkocht</p>
+                <p id="sold-kpi-total" class="text-xl sm:text-2xl font-bold text-slate-900 mt-1 tabular-nums">€ 0,00</p>
+                <span id="sold-kpi-profit" class="inline-flex items-center gap-1 mt-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">↗ Winst: € 0,00</span>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-lg p-4">
+                <p class="text-[11px] font-medium text-slate-500">Aantal transacties</p>
+                <p id="sold-kpi-count" class="text-xl sm:text-2xl font-bold text-slate-900 mt-1 tabular-nums">0 items</p>
+                <p id="sold-kpi-cost" class="text-[11px] text-slate-400 mt-2 tabular-nums">Aankoop: € 0,00</p>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-lg p-4">
+                <p class="text-[11px] font-medium text-slate-500">Overschot bouw</p>
+                <div class="flex items-baseline gap-1.5 mt-1 flex-wrap">
+                  <p id="sold-kpi-overschot" class="text-xl sm:text-2xl font-bold text-slate-900 tabular-nums">€ 0,00</p>
+                  <span id="sold-kpi-overschot-cnt" class="text-[11px] text-slate-400">(0 items)</span>
+                </div>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-lg p-4">
+                <p class="text-[11px] font-medium text-slate-500">Recup & Afbraak</p>
+                <div class="flex items-baseline gap-1.5 mt-1 flex-wrap">
+                  <p id="sold-kpi-recup" class="text-xl sm:text-2xl font-bold text-slate-900 tabular-nums">€ 0,00</p>
+                  <span id="sold-kpi-recup-cnt" class="text-[11px] text-slate-400">(0 items)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- ZOEK & FILTERS -->
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative flex-1 min-w-[200px] max-w-xs">
+                <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+                <input type="text" id="sold-search" oninput="renderSold()" placeholder="Zoek op omschrijving, koper of categorie..." class="w-full bg-white border border-slate-300 rounded pl-8 pr-3 py-1.5 text-xs focus:border-slate-900 focus:outline-none" />
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="setSoldFilter('Alle')" data-scat="Alle" class="sold-pill px-3 py-1.5 rounded text-xs font-semibold border border-emerald-600 bg-emerald-50 text-emerald-700">Alle (0)</button>
+                <button type="button" onclick="setSoldFilter('Overschot')" data-scat="Overschot" class="sold-pill px-3 py-1.5 rounded text-xs font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-50">Overschot</button>
+                <button type="button" onclick="setSoldFilter('Gereedschap')" data-scat="Gereedschap" class="sold-pill px-3 py-1.5 rounded text-xs font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-50">Gereedschap</button>
+                <button type="button" onclick="setSoldFilter('Afbraak / Recup')" data-scat="Afbraak / Recup" class="sold-pill px-3 py-1.5 rounded text-xs font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-50">Afbraak / Recup</button>
+                <button type="button" onclick="setSoldFilter('Overig')" data-scat="Overig" class="sold-pill px-3 py-1.5 rounded text-xs font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-50">Overig</button>
+              </div>
+            </div>
+
+            <!-- TABEL + GELE TOTAALRIJ -->
+            <div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-200 bg-slate-50/80 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                      <th class="py-2.5 px-3 w-12">NR</th>
+                      <th class="py-2.5 px-3 w-28">Datum</th>
+                      <th class="py-2.5 px-3 min-w-[200px]">Omschrijving / Goederen</th>
+                      <th class="py-2.5 px-3 w-32">Categorie</th>
+                      <th class="py-2.5 px-3 w-40">Koper / Platform</th>
+                      <th class="py-2.5 px-3 w-28">Verkoper</th>
+                      <th class="py-2.5 px-3 w-36">Status</th>
+                      <th class="py-2.5 px-3 w-24 text-right">Aankoop</th>
+                      <th class="py-2.5 px-3 w-24 text-right">Bedrag</th>
+                      <th class="py-2.5 px-3 w-24 text-right">Winst</th>
+                      <th class="py-2.5 px-3 w-16 text-right"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="sold-table-body" class="divide-y divide-slate-200 text-xs"></tbody>
+                </table>
+              </div>
+              <div id="sold-empty" class="hidden py-10 text-center text-xs text-slate-500">
+                Geen verkochte goederen gevonden voor deze selectie.
+              </div>
+              <div class="bg-amber-50 border-t-2 border-amber-400 px-4 py-3 flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-xs font-bold text-slate-900">Totaalbedrag verkochte goederen</p>
+                  <p class="text-[11px] text-emerald-700 font-semibold mt-0.5">Totale winst (verdiend): <span id="sold-footer-profit">€ 0,00</span></p>
+                </div>
+                <div class="text-right">
+                  <p id="sold-footer-total" class="text-lg font-bold text-slate-900 tabular-nums">€ 0,00</p>
+                  <p id="sold-footer-count" class="text-[11px] text-emerald-700 font-semibold">Totaal: 0 items</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- PDF RAPPORTEN VIEW -->
         <div id="pdf-view" class="hidden flex-1 flex flex-col min-w-0 overflow-hidden bg-[#f8fafc] pb-16 md:pb-0">
           <div class="bg-white border-b border-slate-200 px-4 sm:px-6 py-4 shrink-0">
@@ -349,7 +510,7 @@
     </div>
 
     <!-- MOBIELE ONDERNAVIGATIE -->
-    <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 grid grid-cols-4 z-30">
+    <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 grid grid-cols-5 z-30">
       <button onclick="navigate('verslagen')" data-mnav="verslagen" class="mnav-btn py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold text-slate-900">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
         <span>Verslagen</span>
@@ -357,6 +518,10 @@
       <button onclick="navigate('materialen')" data-mnav="materialen" class="mnav-btn py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-medium text-slate-400">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/></svg>
         <span>Materialen</span>
+      </button>
+      <button onclick="navigate('verkocht')" data-mnav="verkocht" class="mnav-btn py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-medium text-slate-400">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/></svg>
+        <span>Verkocht</span>
       </button>
       <button onclick="navigate('afgewerkt')" data-mnav="afgewerkt" class="mnav-btn py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-medium text-slate-400">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
@@ -389,6 +554,9 @@
 
     let currentView = 'verslagen';
     let reports = [];
+    let soldGoods = [];
+    let soldCategoryFilter = 'Alle';
+    let soldSeeded = false;
     let selectedId = null;
     let formPhotos = [];
     let currentUser = localStorage.getItem('debouw_user') || null;
@@ -416,29 +584,34 @@
       document.querySelectorAll('.nav-btn').forEach(b => {
         const active = b.dataset.nav === view;
         b.className = `nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded text-xs font-medium transition ${
-          active ? 'text-white bg-slate-800/90' : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
+          active ? 'text-white bg-slate-800/90 border-l-2 border-emerald-500' : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
         }`;
       });
       document.querySelectorAll('.mnav-btn').forEach(b => {
         const active = b.dataset.mnav === view;
         b.className = `mnav-btn py-2.5 flex flex-col items-center gap-0.5 text-[10px] ${
-          active ? 'font-semibold text-slate-900' : 'font-medium text-slate-400'
+          active ? 'font-semibold text-emerald-700' : 'font-medium text-slate-400'
         }`;
       });
 
       const listView = document.getElementById('list-view');
       const detailPanel = document.getElementById('detail-panel');
       const matView = document.getElementById('materials-view');
+      const soldView = document.getElementById('sold-view');
       const pdfView = document.getElementById('pdf-view');
 
       listView.classList.add('hidden');
       detailPanel.classList.add('hidden');
       detailPanel.classList.remove('lg:flex');
       matView.classList.add('hidden');
+      soldView.classList.add('hidden');
       pdfView.classList.add('hidden');
 
       if (view === 'materialen') {
         matView.classList.remove('hidden');
+      } else if (view === 'verkocht') {
+        soldView.classList.remove('hidden');
+        renderSold();
       } else if (view === 'pdf') {
         pdfView.classList.remove('hidden');
       } else {
@@ -461,6 +634,16 @@
       return singleLine ? `${date} ${time}` : `${date}<br><span class="text-slate-400">${time}</span>`;
     }
 
+    function formatShortDate(iso) {
+      if (!iso) return '—';
+      const [y, m, d] = iso.split('-');
+      return `${d}-${m}-${y}`;
+    }
+
+    function formatEuro(val) {
+      return new Intl.NumberFormat('nl-BE', { style: 'currency', currency: 'EUR' }).format(Number(val) || 0);
+    }
+
     function statusBadge(done) {
       return done
         ? `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>KLAAR</span>`
@@ -468,11 +651,10 @@
     }
 
     function escapeHtml(str) {
-  const div = document.createElement('div');
-  div.textContent = str || '';
-  return div.innerHTML;
-}
-
+      const div = document.createElement('div');
+      div.textContent = str || '';
+      return div.innerHTML;
+    }
 
     // --- RENDER LIJST ---
     window.renderReports = () => {
@@ -897,6 +1079,189 @@
     window.toggleMat = async (id, checked) => updateDoc(doc(db, 'materials', id), { checked });
     window.deleteMat = async (id) => {
       if (confirm('Dit materiaal verwijderen?')) await deleteDoc(doc(db, 'materials', id));
+    };
+
+    // --- VERKOCHTE GOEDEREN (FIRESTORE) ---
+    window.openSoldModal = (id = null) => {
+      if (!currentUser) { openUserModal(); return; }
+      const form = document.getElementById('sold-form');
+      form.reset();
+      if (id) {
+        const s = soldGoods.find(x => x.id === id);
+        if (!s) return;
+        document.getElementById('sold-modal-title').textContent = 'Goed bewerken';
+        document.getElementById('sold-id').value = s.id;
+        document.getElementById('sold-date').value = s.saleDate || '';
+        document.getElementById('sold-category').value = s.category || 'Overschot';
+        document.getElementById('sold-desc').value = s.description || '';
+        document.getElementById('sold-buyer').value = s.buyer || '';
+        document.getElementById('sold-status').value = s.status || 'Betaald & Opgehaald';
+        document.getElementById('sold-buy-price').value = Number(s.buyPrice || 0);
+        document.getElementById('sold-price').value = Number(s.sellPrice || 0);
+      } else {
+        document.getElementById('sold-modal-title').textContent = 'Goed toevoegen';
+        document.getElementById('sold-id').value = '';
+        document.getElementById('sold-date').value = new Date().toISOString().split('T')[0];
+        document.getElementById('sold-buy-price').value = 0;
+      }
+      document.getElementById('sold-modal').classList.remove('hidden');
+    };
+    window.closeSoldModal = () => document.getElementById('sold-modal').classList.add('hidden');
+
+    window.setSoldFilter = (cat) => {
+      soldCategoryFilter = cat;
+      document.querySelectorAll('.sold-pill').forEach(btn => {
+        const active = btn.dataset.scat === cat;
+        btn.className = active
+          ? 'sold-pill px-3 py-1.5 rounded text-xs font-semibold border border-emerald-600 bg-emerald-50 text-emerald-700'
+          : 'sold-pill px-3 py-1.5 rounded text-xs font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-50';
+      });
+      renderSold();
+    };
+
+    window.renderSold = () => {
+      const q = (document.getElementById('sold-search').value || '').toLowerCase();
+      const sorted = [...soldGoods].sort((a, b) => (b.saleDate || '').localeCompare(a.saleDate || ''));
+
+      // KPI totalen over alle items
+      let totalSell = 0, totalBuy = 0, overSum = 0, overCnt = 0, recupSum = 0, recupCnt = 0;
+      sorted.forEach(s => {
+        const sp = Number(s.sellPrice) || 0;
+        const bp = Number(s.buyPrice) || 0;
+        totalSell += sp;
+        totalBuy += bp;
+        if (s.category === 'Overschot') { overSum += sp; overCnt++; }
+        if (s.category === 'Afbraak / Recup') { recupSum += sp; recupCnt++; }
+      });
+
+      document.getElementById('sold-kpi-total').textContent = formatEuro(totalSell);
+      document.getElementById('sold-kpi-profit').textContent = `↗ Winst: ${formatEuro(totalSell - totalBuy)}`;
+      document.getElementById('sold-kpi-count').textContent = `${sorted.length} ${sorted.length === 1 ? 'item' : 'items'}`;
+      document.getElementById('sold-kpi-cost').textContent = `Aankoop: ${formatEuro(totalBuy)}`;
+      document.getElementById('sold-kpi-overschot').textContent = formatEuro(overSum);
+      document.getElementById('sold-kpi-overschot-cnt').textContent = `(${overCnt} ${overCnt === 1 ? 'item' : 'items'})`;
+      document.getElementById('sold-kpi-recup').textContent = formatEuro(recupSum);
+      document.getElementById('sold-kpi-recup-cnt').textContent = `(${recupCnt} ${recupCnt === 1 ? 'item' : 'items'})`;
+      const allBtn = document.querySelector('.sold-pill[data-scat="Alle"]');
+      if (allBtn) allBtn.textContent = `Alle (${sorted.length})`;
+
+      const filtered = sorted.filter(s => {
+        if (soldCategoryFilter !== 'Alle' && s.category !== soldCategoryFilter) return false;
+        if (q) {
+          const hay = `${s.description} ${s.buyer} ${s.category} ${s.author}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById('sold-table-body');
+      const empty = document.getElementById('sold-empty');
+
+      let fSell = 0, fBuy = 0;
+      if (!filtered.length) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        tbody.innerHTML = filtered.map((s, idx) => {
+          const sp = Number(s.sellPrice) || 0;
+          const bp = Number(s.buyPrice) || 0;
+          const profit = sp - bp;
+          fSell += sp;
+          fBuy += bp;
+          const nr = String(idx + 1).padStart(2, '0');
+          const statusCls = s.status === 'Betaald & Opgehaald'
+            ? 'bg-emerald-50 text-emerald-700 border-emerald-200/70'
+            : 'bg-amber-50 text-amber-700 border-amber-200/70';
+          return `
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-3 font-semibold text-slate-400 tabular-nums">${nr}</td>
+              <td class="py-3 px-3 font-medium text-slate-700 tabular-nums whitespace-nowrap">${formatShortDate(s.saleDate)}</td>
+              <td class="py-3 px-3 font-medium text-slate-900">${escapeHtml(s.description)}</td>
+              <td class="py-3 px-3 text-slate-600 whitespace-nowrap">${escapeHtml(s.category || 'Overig')}</td>
+              <td class="py-3 px-3 text-slate-600">${escapeHtml(s.buyer || '—')}</td>
+              <td class="py-3 px-3 text-slate-600">${escapeHtml(s.author || '—')}</td>
+              <td class="py-3 px-3 whitespace-nowrap">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${statusCls}">${escapeHtml(s.status || 'Betaald & Opgehaald')}</span>
+              </td>
+              <td class="py-3 px-3 text-right text-slate-500 tabular-nums whitespace-nowrap">${formatEuro(bp)}</td>
+              <td class="py-3 px-3 text-right font-semibold text-slate-900 tabular-nums whitespace-nowrap">${formatEuro(sp)}</td>
+              <td class="py-3 px-3 text-right font-semibold tabular-nums whitespace-nowrap ${profit >= 0 ? 'text-emerald-700' : 'text-red-600'}">${formatEuro(profit)}</td>
+              <td class="py-3 px-3 text-right whitespace-nowrap">
+                <button onclick="openSoldModal('${s.id}')" class="text-slate-400 hover:text-slate-900 mr-2" title="Bewerken">✎</button>
+                <button onclick="deleteSold('${s.id}')" class="text-slate-400 hover:text-red-600" title="Verwijderen">✕</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('sold-footer-total').textContent = formatEuro(fSell);
+      document.getElementById('sold-footer-profit').textContent = formatEuro(fSell - fBuy);
+      document.getElementById('sold-footer-count').textContent = `Totaal: ${filtered.length} ${filtered.length === 1 ? 'item' : 'items'}`;
+    };
+
+    onSnapshot(query(collection(db, 'sold_goods'), orderBy('saleDate', 'desc')), async (snap) => {
+      if (snap.empty && !soldSeeded) {
+        soldSeeded = true;
+        try {
+          await addDoc(collection(db, 'sold_goods'), {
+            saleDate: '2026-12-24',
+            description: 'Schoren 2m - 3.60m (50 st.)',
+            category: 'Gereedschap',
+            buyer: 'Particulier',
+            status: 'Betaald & Opgehaald',
+            buyPrice: 375,
+            sellPrice: 680,
+            author: currentUser || 'Brandon',
+            createdAt: serverTimestamp()
+          });
+        } catch (err) {
+          console.error('Kon eerste verkoop niet automatisch toevoegen:', err);
+        }
+        return;
+      }
+      soldGoods = [];
+      snap.forEach(docSnap => soldGoods.push({ id: docSnap.id, ...docSnap.data() }));
+      renderSold();
+    });
+
+    document.getElementById('sold-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('sold-id').value;
+      const btn = document.getElementById('sold-submit-btn');
+      btn.disabled = true; btn.textContent = 'Opslaan...';
+      const payload = {
+        saleDate: document.getElementById('sold-date').value,
+        category: document.getElementById('sold-category').value,
+        description: document.getElementById('sold-desc').value.trim(),
+        buyer: document.getElementById('sold-buyer').value.trim(),
+        status: document.getElementById('sold-status').value,
+        buyPrice: parseFloat(document.getElementById('sold-buy-price').value) || 0,
+        sellPrice: parseFloat(document.getElementById('sold-price').value) || 0
+      };
+      try {
+        if (id) {
+          await updateDoc(doc(db, 'sold_goods', id), payload);
+        } else {
+          await addDoc(collection(db, 'sold_goods'), {
+            ...payload,
+            author: currentUser,
+            createdAt: serverTimestamp()
+          });
+        }
+        closeSoldModal();
+      } catch (err) {
+        alert('Fout bij opslaan: ' + err.message);
+      } finally {
+        btn.disabled = false; btn.textContent = 'Opslaan';
+      }
+    });
+
+    window.deleteSold = async (id) => {
+      if (confirm('Dit verkochte item definitief verwijderen?')) {
+        await deleteDoc(doc(db, 'sold_goods', id));
+      }
     };
   </script>
 </body>
