@@ -523,6 +523,7 @@
             <label class="text-[11px] text-slate-500">Gemaild op<input id="of-mailDate" type="date" class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white"></label><label class="text-[11px] text-slate-500">Antwoord op<input id="of-replyDate" type="date" class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white"></label><label class="text-[11px] text-slate-500">Bedrag €<input id="of-amount" type="number" step="0.01" class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white"></label><label class="text-[11px] text-slate-500">Beschrijving<input id="of-notes" type="text" class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white"></label>
             <button class="px-3 py-2 text-xs font-semibold rounded border border-slate-300 bg-white">Opslaan</button><button type="button" id="of-cancel" class="px-3 py-2 text-xs font-semibold rounded border border-slate-300 bg-white">Annuleren</button>
           </form>
+          <button type="button" id="of-import" class="hidden px-4 py-2 text-xs font-semibold rounded border border-amber-500 bg-amber-50 text-amber-800">Bestaande offertes overzetten</button>
           <div id="of-list" class="w-full space-y-6"></div>
         </div>
         <div id="pdf-view" class="hidden flex-1 flex flex-col min-w-0 overflow-hidden bg-[#f8fafc] pb-16 md:pb-0">
@@ -592,7 +593,7 @@
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp, arrayUnion
+      getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp, arrayUnion, setDoc, getDocsFromServer
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -1293,8 +1294,10 @@
 
     // --- OFFERTES (bestaande databank van de Offerte Vergelijker) ---
     const ofDb = getFirestore(initializeApp({ apiKey: "AIzaSyDv0NvRKi6bSsjW3y3iYKrMDZn1s03tDMc", authDomain: "offertes-brandon-dorien.firebaseapp.com", projectId: "offertes-brandon-dorien", appId: "1:49501607836:web:ab09905688ebcbe24c1a59" }, 'offertes'));
-    const ofCol = (naam) => collection(ofDb, 'rooms', 'BrandonDorien2026', naam);
-    const ofRef = (id) => doc(ofDb, 'rooms', 'BrandonDorien2026', 'offertes', id);
+    const oudCol = (naam) => collection(ofDb, 'rooms', 'BrandonDorien2026', naam);
+    const nieuwNaam = { offertes: 'offertes', categories: 'offerte_categories' };
+    const ofCol = (naam) => collection(db, nieuwNaam[naam]);
+    const ofRef = (id) => doc(db, 'offertes', id);
     const OF_VELDEN = ['category','company','status','btwType','mailDate','replyDate','amount','notes'];
     const OF_STANDAARD = ['VLOER','RAMEN','KEUKEN','CHAPE','PLEISTERWERKEN'];
     const $of = (i) => document.getElementById('of-' + i);
@@ -1386,7 +1389,26 @@
         if (text) updateDoc(ofRef(o.id), { comments: arrayUnion({ text, user: currentUser, date }) }).catch(ofFout);
       }
     };
+    // Eenmalig: kopieer de oude gegevens naar de beveiligde databank
+    $of('import').onclick = async () => {
+      const knop = $of('import');
+      knop.disabled = true; knop.textContent = 'Bezig met overzetten...';
+      try {
+        let aantal = 0;
+        for (const naam of ['categories', 'offertes']) {
+          const oud = await getDocsFromServer(oudCol(naam));
+          for (const d of oud.docs) await setDoc(doc(db, nieuwNaam[naam], d.id), d.data());
+          if (naam === 'offertes') aantal = oud.size;
+        }
+        await setDoc(doc(db, 'offerte_meta', 'import'), { door: currentUser, aantal, op: new Date().toISOString() });
+        alert(`${aantal} offertes overgezet.`);
+      } catch (err) { ofFout(err); }
+      knop.disabled = false; knop.textContent = 'Bestaande offertes overzetten';
+    };
     function startOffertes() {
+      onSnapshot(doc(db, 'offerte_meta', 'import'), snap => {
+        if (!snap.metadata.fromCache) $of('import').classList.toggle('hidden', snap.exists());
+      }, ofFout);
       onSnapshot(ofCol('categories'), snap => { ofCats = [...new Set([...OF_STANDAARD, ...snap.docs.map(d => d.data().name)])]; renderOffertes(); }, ofFout);
       onSnapshot(ofCol('offertes'), snap => { offertes = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderOffertes(); }, ofFout);
     }
