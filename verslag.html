@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Werfverslag</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Helvetica,Arial,sans-serif;background:#f8fafc;color:#0f172a}
+main,#doc{max-width:800px;margin:0 auto;padding:16px}
+.kaart{background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:12px;color:#64748b;margin-bottom:8px}
+input,textarea{display:block;width:100%;font:inherit;font-size:14px;color:#0f172a;padding:8px;border:1px solid #cbd5e1;border-radius:4px;margin-top:3px}
+button,.knop{font:inherit;font-size:13px;font-weight:600;padding:8px 12px;border:1px solid #cbd5e1;border-radius:4px;background:#fff;color:#0f172a;cursor:pointer;text-decoration:none;display:inline-block}
+.donker{background:#151c26;color:#fff;border-color:#151c26}
+.foto{display:flex;gap:10px;margin-top:10px}.foto img{width:110px;height:110px;object-fit:cover;border-radius:4px}.foto div{flex:1}
+#doc{background:#fff;display:none;line-height:1.5}
+#doc header{border-bottom:3px solid #151c26;padding-bottom:12px;margin-bottom:16px}
+#doc h1{font-size:24px;margin:4px 0}#doc h2{font-size:15px;border-bottom:1px solid #cbd5e1;padding-bottom:4px;margin:22px 0 8px;break-after:avoid}
+.klein{font-size:11px;color:#64748b}.tekst{font-size:13px;white-space:pre-line}
+.raster{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+figure{margin:0;break-inside:avoid}figure img{width:100%;max-height:300px;object-fit:contain;border:1px solid #e2e8f0}figcaption{font-size:11px}
+@media print{@page{margin:14mm}body{background:#fff}main{display:none}#doc{display:block!important;padding:0;max-width:none}}
+</style></head><body>
+<main>
+<p><a class="knop" href="./">← Terug naar DEBOUW</a></p>
+<div class="kaart" id="kop"></div>
+<div id="delen"></div>
+<p><button id="nieuw">+ Onderdeel toevoegen</button></p>
+<p><button id="bekijk">Bekijken</button> <button id="print" class="donker">Downloaden / afdrukken</button> <button id="wis">Alles wissen</button></p>
+<p class="klein" id="status">Wordt automatisch bewaard op dit toestel.</p>
+</main>
+<div id="doc"></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const datum=d=>d?d.split('-').reverse().join('/'):'';
+const deel=()=>({titel:'',datum:'',plaats:'',tekst:'',fotos:[]});
+const leeg=()=>({titel:'Het bouwen van een eengezinswoning',datum:'',adres:'',bouwheer:'Dorien & Brandon',voor:'',aanwezig:'',inleiding:'',delen:[deel()]});
+let v=leeg(), db;
+const KOP=[['titel','Bouwtitel'],['datum','Datum van het verslag','date'],['adres','Adres van de werf'],['bouwheer','Bouwheer'],['voor','Bestemd voor'],['aanwezig','Aanwezigen'],['inleiding','Inleiding','area']];
+function veld(obj,key,lab,type){
+  const l=document.createElement('label');l.textContent=lab;
+  const i=document.createElement(type==='area'?'textarea':'input');
+  if(type==='area')i.rows=4;else i.type=type||'text';
+  i.value=obj[key]||'';i.oninput=()=>{obj[key]=i.value;bewaar()};
+  l.appendChild(i);return l;
+}
+function knop(tekst,actie){const b=document.createElement('button');b.textContent=tekst;b.onclick=actie;return b}
+function schuif(lijst,n,s){const m=n+s;if(m<0||m>=lijst.length)return;[lijst[n],lijst[m]]=[lijst[m],lijst[n]];teken();bewaar()}
+function teken(){
+  $('kop').replaceChildren(...KOP.map(k=>veld(v,...k)));
+  $('delen').replaceChildren(...v.delen.map((d,n)=>{
+    const k=document.createElement('div');k.className='kaart';
+    k.append(veld(d,'titel',`Onderdeel ${n+1}: titel`),veld(d,'datum','Datum van de werken','date'),veld(d,'plaats','Locatie (bv. hoog dak)'),veld(d,'tekst','Uitleg','area'));
+    d.fotos.forEach((f,m)=>{
+      const r=document.createElement('div');r.className='foto';
+      const img=new Image();img.src=f.src;
+      const info=document.createElement('div');
+      info.append(veld(f,'plaats','Locatie van de foto'),veld(f,'uitleg','Uitleg bij de foto'),knop('▲',()=>schuif(d.fotos,m,-1)),knop('▼',()=>schuif(d.fotos,m,1)),knop('Foto verwijderen',()=>{d.fotos.splice(m,1);teken();bewaar()}));
+      r.append(img,info);k.appendChild(r);
+    });
+    const l=document.createElement('label');l.textContent="Foto's toevoegen";
+    const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;
+    i.onchange=async()=>{for(const file of i.files){try{d.fotos.push({src:await klein(file),plaats:'',uitleg:''})}catch(e){alert(`Foto "${file.name}" kon niet gelezen worden.`)}}teken();bewaar()};
+    l.appendChild(i);
+    k.append(l,knop('▲ Omhoog',()=>schuif(v.delen,n,-1)),knop('▼ Omlaag',()=>schuif(v.delen,n,1)),knop('Onderdeel verwijderen',()=>{if(confirm('Dit onderdeel verwijderen?')){v.delen.splice(n,1);teken();bewaar()}}));
+    return k;
+  }));
+}
+async function klein(file){
+  const url=URL.createObjectURL(file),img=new Image();img.src=url;await img.decode();
+  const f=Math.min(1,1400/Math.max(img.width,img.height)),c=document.createElement('canvas');
+  c.width=img.width*f;c.height=img.height*f;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  URL.revokeObjectURL(url);return c.toDataURL('image/jpeg',0.8);
+}
+function bewaar(){
+  $('doc').style.display='none';
+  if(!db){$('status').textContent='Let op: bewaren werkt niet in deze browser.';return}
+  db.transaction('v','readwrite').objectStore('v').put(v,1).onerror=()=>$('status').textContent='Let op: bewaren is mislukt.';
+}
+async function maak(){
+  const rij=(l,t)=>t?`<div><b>${l}:</b> ${esc(t)}</div>`:'';
+  $('doc').innerHTML=`<header><div class="klein">WERFVERSLAG</div><h1>${esc(v.titel)}</h1><div class="tekst">${rij('Datum',datum(v.datum))+rij('Werf',v.adres)+rij('Bouwheer',v.bouwheer)+rij('Bestemd voor',v.voor)+rij('Aanwezigen',v.aanwezig)}</div></header>
+  <div class="tekst">${esc(v.inleiding)}</div>`+v.delen.map((d,n)=>`<section><h2>${n+1}. ${esc(d.titel)}</h2><div class="klein">${[datum(d.datum),esc(d.plaats)].filter(Boolean).join(' · ')}</div><div class="tekst">${esc(d.tekst)}</div>
+  <div class="raster">${d.fotos.map((f,m)=>`<figure><img src="${f.src}"><figcaption><b>Foto ${n+1}.${m+1}</b> ${[esc(f.plaats),esc(f.uitleg)].filter(Boolean).join(' – ')}</figcaption></figure>`).join('')}</div></section>`).join('');
+  await Promise.all([...$('doc').querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
+}
+$('nieuw').onclick=()=>{v.delen.push(deel());teken();bewaar()};
+$('bekijk').onclick=async()=>{await maak();$('doc').style.display='block';$('doc').scrollIntoView()};
+$('print').onclick=async()=>{await maak();window.print()};
+$('wis').onclick=()=>{if(confirm('Het hele verslag wissen?')){v=leeg();teken();bewaar()}};
+const open=indexedDB.open('debouw-verslag',1);
+open.onupgradeneeded=()=>open.result.createObjectStore('v');
+open.onsuccess=()=>{db=open.result;const g=db.transaction('v').objectStore('v').get(1);g.onsuccess=()=>{v=g.result||v;teken()}};
+open.onerror=()=>{teken();bewaar()};
+</script></body></html>

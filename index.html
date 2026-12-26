@@ -271,10 +271,6 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/></svg>
           <span>Verkochte goederen</span>
         </button>
-        <button onclick="navigate('afgewerkt')" data-nav="afgewerkt" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/50 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
-          <span>Afgewerkt</span>
-        </button>
         <button onclick="navigate('pdf')" data-nav="pdf" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/50 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659"/></svg>
           <span>PDF Rapporten</span>
@@ -340,6 +336,9 @@
               <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
               <input type="text" id="search-input" oninput="renderReports()" placeholder="Zoeken..." class="w-full border border-slate-300 rounded pl-8 pr-3 py-1.5 text-xs focus:border-slate-900 focus:outline-none" />
             </div>
+            <select id="status-filter" onchange="renderReports()" class="border border-slate-300 rounded px-2.5 py-1.5 text-xs bg-white">
+              <option value="">Alle punten</option><option value="open">Open</option><option value="done">Afgewerkt</option>
+            </select>
             <select id="phase-filter" onchange="renderReports()" class="border border-slate-300 rounded px-2.5 py-1.5 text-xs bg-white focus:border-slate-900 focus:outline-none">
               <option value="Alle">Fase: Alle</option>
               <option value="Algemeen">Algemeen</option>
@@ -534,10 +533,11 @@
             <p class="text-xs text-slate-500 mt-0.5">Exporteer een overzichtelijk dossier als PDF of druk af</p>
           </div>
           <div class="p-4 sm:p-6 max-w-2xl space-y-3 flex-1 overflow-y-auto">
+            <a href="verslag.html" class="block bg-[#151c26] text-white rounded p-4 text-sm font-semibold">+ Volledig verslag maken<span class="block text-xs font-normal text-slate-300">Eigen tekst, datum, foto's en uitleg</span></a>
             <div class="bg-white border border-slate-200 rounded p-4 space-y-3">
               <div><h3 class="text-sm font-semibold text-slate-900">Eigen selectie</h3>
-              <p class="text-xs text-slate-500 mt-0.5">Schrijf je eigen tekst, vink werfverslagen aan en bundel alles tot één verslag.</p></div>
-              <div id="tv-velden" class="space-y-2">
+              <p class="text-xs text-slate-500 mt-0.5">Vink werfverslagen aan en bundel ze tot één volledig werfverslag.</p></div>
+              <div id="tv-velden" class="hidden">
                 <div class="grid grid-cols-2 gap-2"><label class="block text-[11px] font-semibold text-slate-500">Bestemd voor<input id="tv-voor" class="w-full border border-slate-300 rounded px-3 py-2 text-xs font-normal text-slate-900"></label><label class="block text-[11px] font-semibold text-slate-500">Aanwezigen<input id="tv-aanwezig" class="w-full border border-slate-300 rounded px-3 py-2 text-xs font-normal text-slate-900"></label></div>
                 <label class="block text-[11px] font-semibold text-slate-500">Stand van zaken<textarea id="tv-stand" rows="4" class="w-full border border-slate-300 rounded px-3 py-2 text-xs font-normal text-slate-900"></textarea></label><label class="block text-[11px] font-semibold text-slate-500">Planning / volgende stappen<textarea id="tv-planning" rows="4" class="w-full border border-slate-300 rounded px-3 py-2 text-xs font-normal text-slate-900"></textarea></label><label class="block text-[11px] font-semibold text-slate-500">Vragen en aandachtspunten<textarea id="tv-vragen" rows="4" class="w-full border border-slate-300 rounded px-3 py-2 text-xs font-normal text-slate-900"></textarea></label>
                 <div id="tv-extra" class="space-y-2"></div>
@@ -579,7 +579,7 @@
     </div>
 
     <!-- MOBIELE ONDERNAVIGATIE -->
-    <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 grid grid-cols-6 z-30">
+    <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 grid grid-cols-5 z-30">
       <button onclick="navigate('verslagen')" data-mnav="verslagen" class="mnav-btn py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold text-slate-900">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
         <span>Verslagen</span>
@@ -594,10 +594,6 @@
       <button onclick="navigate('verkocht')" data-mnav="verkocht" class="mnav-btn py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-medium text-slate-400">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/></svg>
         <span>Verkocht</span>
-      </button>
-      <button onclick="navigate('afgewerkt')" data-mnav="afgewerkt" class="mnav-btn py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-medium text-slate-400">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
-        <span>Afgewerkt</span>
       </button>
       <button onclick="navigate('pdf')" data-mnav="pdf" class="mnav-btn py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-medium text-slate-400">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
@@ -776,8 +772,9 @@
       const phase = document.getElementById('phase-filter').value;
 
       const filtered = reports.filter(item => {
-        if (currentView === 'afgewerkt' && !item.done) return false;
-        if (currentView === 'verslagen' && item.done) return false;
+        const status = document.getElementById('status-filter').value;
+        if (status === 'done' && !item.done) return false;
+        if (status === 'open' && item.done) return false;
         if (phase !== 'Alle' && (item.phase || 'Algemeen') !== phase) return false;
         if (search) {
           const hay = `${item.nrLabel} ${item.title} ${item.notes} ${item.author} ${item.phase}`.toLowerCase();
