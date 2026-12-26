@@ -4,6 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DEBOUW — Dorien & Brandon</title>
+  <script>
+    // App-weergave alleen op gsm en tablet, niet op de pc
+    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+      [['link', { rel: 'manifest', href: 'manifest.json' }],
+       ['link', { rel: 'apple-touch-icon', href: 'icon-180.png' }],
+       ['meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }],
+       ['meta', { name: 'apple-mobile-web-app-title', content: 'DEBOUW' }],
+       ['meta', { name: 'theme-color', content: '#151c26' }]
+      ].forEach(([tag, attrs]) => document.head.appendChild(Object.assign(document.createElement(tag), attrs)));
+    }
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
