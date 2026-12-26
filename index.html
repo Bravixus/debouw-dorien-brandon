@@ -536,7 +536,14 @@
           <div class="p-4 sm:p-6 max-w-2xl space-y-3 flex-1 overflow-y-auto">
             <div class="bg-white border border-slate-200 rounded p-4 space-y-3">
               <div><h3 class="text-sm font-semibold text-slate-900">Eigen selectie</h3>
-              <p class="text-xs text-slate-500 mt-0.5">Vink werfverslagen aan en bundel ze tot één volledig werfverslag.</p></div>
+              <p class="text-xs text-slate-500 mt-0.5">Schrijf je eigen tekst, vink werfverslagen aan en bundel alles tot één verslag.</p></div>
+              <div id="tv-velden" class="space-y-2">
+                <div class="grid grid-cols-2 gap-2"><label class="block text-[11px] font-semibold text-slate-500">Bestemd voor<input id="tv-voor" class="w-full border border-slate-300 rounded px-3 py-2 text-xs font-normal text-slate-900"></label><label class="block text-[11px] font-semibold text-slate-500">Aanwezigen<input id="tv-aanwezig" class="w-full border border-slate-300 rounded px-3 py-2 text-xs font-normal text-slate-900"></label></div>
+                <label class="block text-[11px] font-semibold text-slate-500">Stand van zaken<textarea id="tv-stand" rows="4" class="w-full border border-slate-300 rounded px-3 py-2 text-xs font-normal text-slate-900"></textarea></label><label class="block text-[11px] font-semibold text-slate-500">Planning / volgende stappen<textarea id="tv-planning" rows="4" class="w-full border border-slate-300 rounded px-3 py-2 text-xs font-normal text-slate-900"></textarea></label><label class="block text-[11px] font-semibold text-slate-500">Vragen en aandachtspunten<textarea id="tv-vragen" rows="4" class="w-full border border-slate-300 rounded px-3 py-2 text-xs font-normal text-slate-900"></textarea></label>
+                <div id="tv-extra" class="space-y-2"></div>
+                <button type="button" id="tv-add" class="text-xs font-semibold text-slate-800">+ Eigen rubriek toevoegen</button>
+              </div>
+              <p class="text-[11px] font-semibold text-slate-500">Werfverslagen om bij te voegen</p>
               <div id="keuze-list" class="max-h-56 overflow-y-auto border border-slate-200 rounded divide-y divide-slate-100"></div>
               <div class="flex flex-wrap gap-2">
                 <button type="button" onclick="bekijkKeuze()" class="text-xs font-semibold px-3.5 py-2 rounded border border-slate-300 bg-white">Bekijken</button>
@@ -1065,7 +1072,7 @@
       window.print();
     }
 
-    function buildPrintDoc(title, items) {
+    function buildPrintDoc(title, items, extra = '') {
       const now = new Date().toLocaleDateString('nl-BE', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
                   ' ' + new Date().toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' });
       const blocks = items.map(r => {
@@ -1100,6 +1107,7 @@
             </div>
             <div style="font-size:11px;color:#64748b;">Afgedrukt op ${now}</div>
           </div>
+          ${extra}
           ${blocks}
         </div>
       `;
@@ -1124,10 +1132,40 @@
       e.target.checked ? gekozen.add(e.target.value) : gekozen.delete(e.target.value);
       document.getElementById('keuze-preview').classList.add('hidden');
     });
+    const TV_VAST = ['voor', 'aanwezig', 'stand', 'planning', 'vragen'];
+    const tvVeld = (i) => document.getElementById('tv-' + i);
+    function tvRubriek(titel = '', tekst = '') {
+      const d = document.createElement('div');
+      d.className = 'tv-rubriek border border-slate-200 rounded p-2 space-y-1';
+      d.innerHTML = `<input placeholder="Titel" class="w-full border border-slate-300 rounded px-3 py-2 text-xs font-semibold"><textarea rows="3" placeholder="Tekst" class="w-full border border-slate-300 rounded px-3 py-2 text-xs"></textarea><button type="button" class="text-[11px] text-slate-400">Rubriek verwijderen</button>`;
+      d.querySelector('input').value = titel;
+      d.querySelector('textarea').value = tekst;
+      d.querySelector('button').onclick = () => { d.remove(); tvBewaar(); };
+      tvVeld('extra').appendChild(d);
+    }
+    const tvRubrieken = () => [...document.querySelectorAll('.tv-rubriek')].map(d => [d.querySelector('input').value, d.querySelector('textarea').value]);
+    // Concept blijft bewaard op dit toestel
+    function tvBewaar() {
+      try { localStorage.setItem('debouw-totaalverslag', JSON.stringify({ vast: TV_VAST.map(i => tvVeld(i).value), extra: tvRubrieken() })); } catch (e) {}
+      document.getElementById('keuze-preview').classList.add('hidden');
+    }
+    try {
+      const c = JSON.parse(localStorage.getItem('debouw-totaalverslag') || 'null');
+      if (c) { TV_VAST.forEach((i, n) => { tvVeld(i).value = c.vast[n] || ''; }); c.extra.forEach(x => tvRubriek(...x)); }
+    } catch (e) {}
+    tvVeld('velden').addEventListener('input', tvBewaar);
+    tvVeld('add').onclick = () => tvRubriek();
+
     function keuzeDoc() {
       const items = reports.filter(r => gekozen.has(r.id)).sort((a, b) => a.nr - b.nr);
-      if (!items.length) { alert('Vink eerst minstens één werfverslag aan.'); return null; }
-      return buildPrintDoc('Volledig werfverslag', items);
+      const vak = (titel, tekst) => tekst.trim() ? `<div style="border:1px solid #cbd5e1;border-radius:4px;padding:14px;margin-bottom:12px;">
+        <div style="font-size:13px;font-weight:700;border-bottom:1px solid #e2e8f0;padding-bottom:6px;margin-bottom:8px;">${escapeHtml(titel || 'Extra')}</div>
+        <div style="font-size:12px;white-space:pre-line;line-height:1.5;">${escapeHtml(tekst.trim())}</div></div>` : '';
+      const [voor, aanwezig, stand, planning, vragen] = TV_VAST.map(i => tvVeld(i).value);
+      const kop = (voor || aanwezig) ? `<div style="font-size:11px;color:#475569;margin-bottom:12px;">${voor ? `<strong>Bestemd voor:</strong> ${escapeHtml(voor)}<br>` : ''}${aanwezig ? `<strong>Aanwezigen:</strong> ${escapeHtml(aanwezig)}` : ''}</div>` : '';
+      const tekstblokken = [vak('Stand van zaken', stand), vak('Planning en volgende stappen', planning), vak('Vragen en aandachtspunten', vragen), ...tvRubrieken().map(x => vak(...x))].join('');
+      if (!items.length && !tekstblokken) { alert('Vul een rubriek in of vink een werfverslag aan.'); return null; }
+      return buildPrintDoc('Volledig werfverslag', items, kop + tekstblokken);
     }
     window.bekijkKeuze = () => {
       const html = keuzeDoc();
