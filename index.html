@@ -42,7 +42,7 @@
       #app-shell { display: block !important; height: auto !important; overflow: visible !important; }
       #main-area { display: block !important; padding: 0 !important; overflow: visible !important; }
       #print-area { display: block !important; }
-      #offertes-view, #list-view, #detail-panel, #materials-view, #sold-view, #pdf-view { display: none !important; }
+      #qa-view, #offertes-view, #list-view, #detail-panel, #materials-view, #sold-view, #pdf-view { display: none !important; }
     }
   </style>
   <style>
@@ -266,6 +266,9 @@
         </button>
         <button onclick="navigate('offertes')" data-nav="offertes" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/50 transition">
           <span class="w-4 text-center">€</span><span>Offertes</span>
+        </button>
+        <button onclick="navigate('qa')" data-nav="qa" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/50 transition">
+          <span class="w-4 text-center">?</span><span>Q&amp;A</span>
         </button>
         <button onclick="navigate('verkocht')" data-nav="verkocht" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/50 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/></svg>
@@ -525,6 +528,17 @@
           <button type="button" id="of-import" class="hidden px-4 py-2 text-xs font-semibold rounded border border-amber-500 bg-amber-50 text-amber-800">Bestaande offertes overzetten</button>
           <div id="of-list" class="w-full space-y-6"></div>
         </div>
+        <div id="qa-view" class="hidden flex-1 min-w-0 overflow-y-auto bg-[#f8fafc] p-4 pb-24 space-y-3">
+          <div class="border-b border-slate-200 pb-3"><h1 class="text-lg font-bold">DEBOUW / Q&amp;A</h1><p class="text-xs text-slate-500">Welke vraag stelden we, aan wie, en wat was het antwoord</p></div>
+          <form id="qa-form" class="bg-white border border-slate-200 rounded-md p-4 space-y-2">
+            <input id="qa-vraag" required placeholder="Vraag (bv. hoe stroom leggen?)" class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white">
+            <div class="grid grid-cols-2 gap-2"><input id="qa-aan" placeholder="Gevraagd aan (bv. Dirk van Stroompunt)" class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white"><input id="qa-datum" type="date" class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white"></div>
+            <textarea id="qa-antwoord" rows="4" placeholder="Antwoord en uitleg (mag later)" class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white"></textarea>
+            <button class="px-4 py-2 text-xs font-semibold rounded bg-[#151c26] text-white">Opslaan</button> <button type="reset" class="px-4 py-2 text-xs font-semibold rounded border border-slate-300">Leegmaken</button>
+          </form>
+          <input id="qa-zoek" placeholder="Zoeken..." class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white">
+          <div id="qa-list" class="space-y-2"></div>
+        </div>
         <div id="pdf-view" class="hidden flex-1 flex flex-col min-w-0 overflow-hidden bg-[#f8fafc] pb-16 md:pb-0">
           <div class="bg-white border-b border-slate-200 px-4 sm:px-6 py-4 shrink-0">
             <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
@@ -579,7 +593,7 @@
     </div>
 
     <!-- MOBIELE ONDERNAVIGATIE -->
-    <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 grid grid-cols-5 z-30">
+    <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 grid grid-cols-6 z-30">
       <button onclick="navigate('verslagen')" data-mnav="verslagen" class="mnav-btn py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold text-slate-900">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
         <span>Verslagen</span>
@@ -590,6 +604,9 @@
       </button>
       <button onclick="navigate('offertes')" data-mnav="offertes" class="mnav-btn py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-medium text-slate-400">
         <span class="text-base leading-4">€</span><span>Offertes</span>
+      </button>
+      <button onclick="navigate('qa')" data-mnav="qa" class="mnav-btn py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-medium text-slate-400">
+        <span class="text-base leading-4">?</span><span>Q&amp;A</span>
       </button>
       <button onclick="navigate('verkocht')" data-mnav="verkocht" class="mnav-btn py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-medium text-slate-400">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/></svg>
@@ -714,8 +731,12 @@
       pdfView.classList.add('hidden');
       const ofView = document.getElementById('offertes-view');
       ofView.classList.add('hidden');
+      const qaView = document.getElementById('qa-view');
+      qaView.classList.add('hidden');
 
-      if (view === 'offertes') {
+      if (view === 'qa') {
+        qaView.classList.remove('hidden');
+      } else if (view === 'offertes') {
         ofView.classList.remove('hidden');
       } else if (view === 'materialen') {
         matView.classList.remove('hidden');
@@ -1538,7 +1559,45 @@
       onSnapshot(ofCol('offertes'), snap => { offertes = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderOffertes(); }, ofFout);
     }
 
+    // --- VRAGEN EN ANTWOORDEN ---
+    let vragen = [], qaEdit = null;
+    const qa = (i) => document.getElementById('qa-' + i);
+    const QA_VELDEN = ['vraag', 'aan', 'datum', 'antwoord'];
+    function renderQa() {
+      const q = qa('zoek').value.toLowerCase();
+      qa('list').innerHTML = vragen.filter(v => QA_VELDEN.map(k => v[k]).join(' ').toLowerCase().includes(q))
+        .sort((a, b) => (b.datum || '').localeCompare(a.datum || ''))
+        .map(v => `<div class="bg-white border border-slate-200 rounded-md p-4 text-xs space-y-1" data-id="${v.id}">
+          <div class="flex justify-between gap-3"><b class="text-sm">${escapeHtml(v.vraag)}</b><span class="${v.antwoord ? 'text-emerald-700' : 'text-amber-600'} font-semibold shrink-0">${v.antwoord ? 'Beantwoord' : 'Wacht op antwoord'}</span></div>
+          <p class="text-slate-400">${[v.aan && 'Gevraagd aan ' + escapeHtml(v.aan), v.datum && formatShortDate(v.datum), escapeHtml(v.door)].filter(Boolean).join(' · ')}</p>
+          ${v.antwoord ? `<p class="whitespace-pre-line text-slate-700">${escapeHtml(v.antwoord)}</p>` : ''}
+          <div class="flex gap-4 text-slate-500"><button data-act="edit">Bewerken</button><button data-act="del">Verwijder</button></div>
+        </div>`).join('') || '<p class="text-xs text-slate-400">Nog geen vragen.</p>';
+    }
+    qa('zoek').oninput = renderQa;
+    qa('form').onreset = () => { qaEdit = null; };
+    qa('form').onsubmit = (e) => {
+      e.preventDefault();
+      const data = {};
+      QA_VELDEN.forEach(k => { data[k] = qa(k).value.trim(); });
+      // Niet wachten op de server, zodat het ook bij slecht bereik vlot gaat
+      (qaEdit ? updateDoc(doc(db, 'vragen', qaEdit), data) : addDoc(collection(db, 'vragen'), { ...data, door: currentUser }))
+        .catch(err => alert('Vraag niet opgeslagen: ' + err.message));
+      qa('form').reset();
+    };
+    qa('list').onclick = (e) => {
+      const act = e.target.dataset.act;
+      if (!act) return;
+      const v = vragen.find(x => x.id === e.target.closest('[data-id]').dataset.id);
+      if (act === 'del' && confirm('Deze vraag verwijderen?')) deleteDoc(doc(db, 'vragen', v.id)).catch(err => alert('Verwijderen mislukt: ' + err.message));
+      if (act === 'edit') { qaEdit = v.id; QA_VELDEN.forEach(k => { qa(k).value = v[k] || ''; }); qa('form').scrollIntoView(); }
+    };
+    function startQa() {
+      onSnapshot(collection(db, 'vragen'), snap => { vragen = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderQa(); }, laadFout('De vragen'));
+    }
+
     function startData() {
+    startQa();
     startOffertes();
     onSnapshot(query(collection(db, 'reports'), orderBy('createdAt', 'desc')), (snap) => {
       document.getElementById('sync-dot').className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
