@@ -1058,13 +1058,20 @@
     };
 
     // --- SCHONE PDF GENERATOR ---
+    // Wacht tot alle foto's geladen zijn voordat het afdrukvenster opent
+    async function printMetFotos() {
+      const fotos = [...document.querySelectorAll('#print-area img')];
+      await Promise.all(fotos.map(img => img.decode().catch(() => {})));
+      window.print();
+    }
+
     function buildPrintDoc(title, items) {
       const now = new Date().toLocaleDateString('nl-BE', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
                   ' ' + new Date().toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' });
       const blocks = items.map(r => {
-        const photos = (r.photos || []).map(p => `<img src="${p}" style="width:130px;height:130px;object-fit:cover;border:1px solid #cbd5e1;border-radius:3px;" />`).join('');
+        const photos = (r.photos || []).map(p => `<img src="${p}" style="width:48%;height:auto;max-height:320px;object-fit:contain;align-self:flex-start;break-inside:avoid;border:1px solid #cbd5e1;border-radius:3px;" />`).join('');
         return `
-          <div style="border:1px solid #cbd5e1;border-radius:4px;padding:14px;margin-bottom:12px;page-break-inside:avoid;">
+          <div style="border:1px solid #cbd5e1;border-radius:4px;padding:14px;margin-bottom:12px;">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #e2e8f0;padding-bottom:8px;margin-bottom:8px;">
               <div>
                 <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;">${r.nrLabel} | ${escapeHtml(r.phase || 'Algemeen')}</div>
@@ -1102,7 +1109,7 @@
       const r = reports.find(x => x.id === id);
       if (!r) return;
       document.getElementById('print-area').innerHTML = buildPrintDoc(`Werfverslag ${r.nrLabel}`, [r]);
-      window.print();
+      printMetFotos();
     };
 
     const gekozen = new Set();
@@ -1133,7 +1140,7 @@
       const html = keuzeDoc();
       if (!html) return;
       document.getElementById('print-area').innerHTML = html;
-      window.print();
+      printMetFotos();
     };
 
     window.printCollection = (mode) => {
@@ -1143,7 +1150,7 @@
       if (mode === 'done') { items = reports.filter(r => r.done); label = 'Afgewerkte werfpunten'; }
       if (!items.length) { alert('Geen punten om af te drukken in deze selectie.'); return; }
       document.getElementById('print-area').innerHTML = buildPrintDoc(label, items);
-      window.print();
+      printMetFotos();
     };
 
     // --- FIRESTORE VERSLAGEN ---
