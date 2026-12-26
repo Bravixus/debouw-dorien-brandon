@@ -610,7 +610,7 @@
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp, arrayUnion, setDoc, getDocsFromServer
+      getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp, arrayUnion, setDoc, getDocsFromServer, writeBatch
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -1123,11 +1123,40 @@
     const gekozen = new Set();
     function renderKeuze() {
       const lijst = document.getElementById('keuze-list');
-      lijst.innerHTML = reports.map(r => `<label class="flex items-center gap-3 px-3 py-2 text-xs cursor-pointer">
-        <input type="checkbox" value="${r.id}" ${gekozen.has(r.id) ? 'checked' : ''}>
-        <span class="text-slate-400 font-semibold">${r.nrLabel}</span><span class="flex-1">${escapeHtml(r.title)}</span><span class="text-slate-400">${r.done ? 'Klaar' : 'Open'}</span>
-      </label>`).join('') || '<p class="p-3 text-xs text-slate-400">Nog geen werfverslagen.</p>';
+      lijst.innerHTML = [...reports].sort((a, b) => a.nr - b.nr).map(r => `<div class="flex items-center gap-2 px-3 py-2 text-xs bg-white" draggable="true" data-id="${r.id}">
+        <span class="cursor-move text-slate-400" title="Versleep om te verplaatsen">≡</span>
+        <label class="flex flex-1 items-center gap-2 cursor-pointer"><input type="checkbox" value="${r.id}" ${gekozen.has(r.id) ? 'checked' : ''}>
+        <span class="text-slate-400 font-semibold">${r.nrLabel}</span><span class="flex-1">${escapeHtml(r.title)}</span></label>
+        <button type="button" data-stap="-1" class="px-2 py-1 border border-slate-200 rounded" title="Omhoog">▲</button><button type="button" data-stap="1" class="px-2 py-1 border border-slate-200 rounded" title="Omlaag">▼</button>
+      </div>`).join('') || '<p class="p-3 text-xs text-slate-400">Nog geen werfverslagen.</p>';
     }
+    // Zet één verslag op een nieuwe plaats en nummer alles opnieuw
+    async function verplaats(id, naar) {
+      const rij = [...reports].sort((a, b) => a.nr - b.nr);
+      const van = rij.findIndex(r => r.id === id);
+      if (van < 0 || naar < 0 || naar >= rij.length || naar === van) return;
+      rij.splice(naar, 0, ...rij.splice(van, 1));
+      const batch = writeBatch(db);
+      rij.forEach((r, n) => { if (r.nr !== n + 1) batch.update(doc(db, 'reports', r.id), { nr: n + 1 }); });
+      await batch.commit().catch(err => alert('Volgorde niet opgeslagen: ' + err.message));
+    }
+    const plaats = (id) => [...reports].sort((a, b) => a.nr - b.nr).findIndex(r => r.id === id);
+    let sleept = null;
+    const keuzeLijst = document.getElementById('keuze-list');
+    keuzeLijst.addEventListener('click', (e) => {
+      const stap = e.target.dataset.stap;
+      if (!stap) return;
+      const id = e.target.closest('[data-id]').dataset.id;
+      verplaats(id, plaats(id) + Number(stap));
+    });
+    keuzeLijst.addEventListener('dragstart', (e) => { sleept = e.target.closest('[data-id]').dataset.id; e.dataTransfer.setData('text/plain', sleept); });
+    keuzeLijst.addEventListener('dragover', (e) => e.preventDefault());
+    keuzeLijst.addEventListener('drop', (e) => {
+      e.preventDefault();
+      const doel = e.target.closest('[data-id]');
+      if (sleept && doel) verplaats(sleept, plaats(doel.dataset.id));
+      sleept = null;
+    });
     document.getElementById('keuze-list').addEventListener('change', (e) => {
       e.target.checked ? gekozen.add(e.target.value) : gekozen.delete(e.target.value);
       document.getElementById('keuze-preview').classList.add('hidden');
@@ -1530,6 +1559,7 @@
         if (!snap.metadata.fromCache) updateDoc(doc(db, 'reports', r.id), { nr: r.nr }).catch(err => console.error(err));
       });
       reports.forEach(r => { r.nrLabel = `#${String(r.nr).padStart(3, '0')}`; });
+      reports.sort((a, b) => b.nr - a.nr);
       renderKeuze();
 
       if (!selectedId && reports.length > 0 && window.innerWidth >= 1024) {
