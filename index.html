@@ -188,7 +188,7 @@
         <input type="hidden" id="sold-id" />
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Verkoopdatum</label>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Datum</label>
             <input type="date" id="sold-date" required class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:border-slate-900 focus:outline-none" />
           </div>
           <div>
@@ -213,6 +213,7 @@
           <div>
             <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Status</label>
             <select id="sold-status" class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white focus:border-slate-900 focus:outline-none">
+              <option value="Te koop">Te koop</option>
               <option value="Betaald & Opgehaald">Betaald & Opgehaald</option>
               <option value="Gereserveerd">Gereserveerd</option>
               <option value="In afwachting">In afwachting</option>
@@ -225,7 +226,7 @@
             <input type="number" id="sold-buy-price" step="0.01" min="0" value="0" required class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:border-slate-900 focus:outline-none" />
           </div>
           <div>
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Verkoopprijs (€)</label>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Vraag- / verkoopprijs (€)</label>
             <input type="number" id="sold-price" step="0.01" min="0" required placeholder="0.00" class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:border-slate-900 focus:outline-none" />
           </div>
         </div>
@@ -1299,6 +1300,11 @@
       }
       document.getElementById('sold-modal').classList.remove('hidden');
     };
+    window.markSold = (id) => {
+      openSoldModal(id);
+      document.getElementById('sold-status').value = 'Betaald & Opgehaald';
+      document.getElementById('sold-date').value = new Date().toISOString().split('T')[0];
+    };
     window.closeSoldModal = () => document.getElementById('sold-modal').classList.add('hidden');
 
     window.setSoldFilter = (cat) => {
@@ -1318,7 +1324,10 @@
 
       // KPI totalen over alle items
       let totalSell = 0, totalBuy = 0, overSum = 0, overCnt = 0, recupSum = 0, recupCnt = 0;
+      let openSum = 0, soldCnt = 0;
       sorted.forEach(s => {
+        if ((s.status || 'Betaald & Opgehaald') !== 'Betaald & Opgehaald') { openSum += Number(s.sellPrice) || 0; return; }
+        soldCnt++;
         const sp = Number(s.sellPrice) || 0;
         const bp = Number(s.buyPrice) || 0;
         totalSell += sp;
@@ -1328,8 +1337,8 @@
       });
 
       document.getElementById('sold-kpi-total').textContent = formatEuro(totalSell);
-      document.getElementById('sold-kpi-profit').textContent = `↗ Winst: ${formatEuro(totalSell - totalBuy)}`;
-      document.getElementById('sold-kpi-count').textContent = `${sorted.length} ${sorted.length === 1 ? 'item' : 'items'}`;
+      document.getElementById('sold-kpi-profit').textContent = `↗ Winst: ${formatEuro(totalSell - totalBuy)} · Nog open: ${formatEuro(openSum)}`;
+      document.getElementById('sold-kpi-count').textContent = `${soldCnt} ${soldCnt === 1 ? 'item' : 'items'}`;
       document.getElementById('sold-kpi-cost').textContent = `Aankoop: ${formatEuro(totalBuy)}`;
       document.getElementById('sold-kpi-overschot').textContent = formatEuro(overSum);
       document.getElementById('sold-kpi-overschot-cnt').textContent = `(${overCnt} ${overCnt === 1 ? 'item' : 'items'})`;
@@ -1350,7 +1359,7 @@
       const tbody = document.getElementById('sold-table-body');
       const empty = document.getElementById('sold-empty');
 
-      let fSell = 0, fBuy = 0;
+      let fSell = 0, fBuy = 0, fCnt = 0;
       if (!filtered.length) {
         tbody.innerHTML = '';
         empty.classList.remove('hidden');
@@ -1360,8 +1369,8 @@
           const sp = Number(s.sellPrice) || 0;
           const bp = Number(s.buyPrice) || 0;
           const profit = sp - bp;
-          fSell += sp;
-          fBuy += bp;
+          const isSold = (s.status || 'Betaald & Opgehaald') === 'Betaald & Opgehaald';
+          if (isSold) { fSell += sp; fBuy += bp; fCnt++; }
           const nr = String(idx + 1).padStart(2, '0');
           const statusCls = s.status === 'Betaald & Opgehaald'
             ? 'bg-emerald-50 text-emerald-700 border-emerald-200/70'
@@ -1379,8 +1388,9 @@
               </td>
               <td class="py-3 px-3 text-right text-slate-500 tabular-nums whitespace-nowrap">${formatEuro(bp)}</td>
               <td class="py-3 px-3 text-right font-semibold text-slate-900 tabular-nums whitespace-nowrap">${formatEuro(sp)}</td>
-              <td class="py-3 px-3 text-right font-semibold tabular-nums whitespace-nowrap ${profit >= 0 ? 'text-emerald-700' : 'text-red-600'}">${formatEuro(profit)}</td>
+              <td class="py-3 px-3 text-right font-semibold tabular-nums whitespace-nowrap ${!isSold ? 'text-slate-400' : profit >= 0 ? 'text-emerald-700' : 'text-red-600'}">${isSold ? formatEuro(profit) : '—'}</td>
               <td class="py-3 px-3 text-right whitespace-nowrap">
+                ${isSold ? '' : `<button onclick="markSold('${s.id}')" class="text-emerald-700 font-semibold mr-2">✓ Verkocht</button>`}
                 <button onclick="openSoldModal('${s.id}')" class="text-slate-400 hover:text-slate-900 mr-2" title="Bewerken">✎</button>
                 <button onclick="deleteSold('${s.id}')" class="text-slate-400 hover:text-red-600" title="Verwijderen">✕</button>
               </td>
@@ -1391,7 +1401,7 @@
 
       document.getElementById('sold-footer-total').textContent = formatEuro(fSell);
       document.getElementById('sold-footer-profit').textContent = formatEuro(fSell - fBuy);
-      document.getElementById('sold-footer-count').textContent = `Totaal: ${filtered.length} ${filtered.length === 1 ? 'item' : 'items'}`;
+      document.getElementById('sold-footer-count').textContent = `Totaal: ${fCnt} ${fCnt === 1 ? 'item' : 'items'}`;
     };
 
     
@@ -1428,7 +1438,7 @@
     });
 
     window.deleteSold = async (id) => {
-      if (confirm('Dit verkochte item definitief verwijderen?')) {
+      if (confirm('Dit item definitief verwijderen?')) {
         await deleteDoc(doc(db, 'sold_goods', id)).catch(err => alert('Verwijderen mislukt: ' + err.message));
       }
     };
