@@ -147,7 +147,7 @@
   <div id="mat-modal" class="fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center sm:p-4 hidden">
     <div class="bg-white border border-slate-200 sm:rounded-md w-full max-w-md">
       <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
-        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Materiaal toevoegen</h2>
+        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide" id="mat-title">Materiaal toevoegen</h2>
         <button onclick="closeMatModal()" class="text-slate-400 hover:text-slate-900 text-lg leading-none px-1">×</button>
       </div>
       <form id="mat-form" class="p-5 space-y-4">
@@ -194,6 +194,7 @@
           <div>
             <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Categorie</label>
             <select id="sold-category" class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white focus:border-slate-900 focus:outline-none">
+              <option value="Werfmateriaal">Werfmateriaal</option>
               <option value="Overschot">Overschot</option>
               <option value="Gereedschap">Gereedschap</option>
               <option value="Afbraak / Recup">Afbraak / Recup</option>
@@ -229,6 +230,11 @@
             <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Vraag- / verkoopprijs (€)</label>
             <input type="number" id="sold-price" step="0.01" min="0" required placeholder="0.00" class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:border-slate-900 focus:outline-none" />
           </div>
+        </div>
+        <div class="text-xs">
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Foto</label>
+          <input type="file" id="sold-photo-input" accept="image/*" />
+          <div id="sold-photo-box" class="hidden mt-2"><img id="sold-photo-preview" alt="" class="h-24 rounded"><button type="button" onclick="setSoldPhoto('')" class="block text-red-600 mt-1">Foto verwijderen</button></div>
         </div>
         <div class="pt-3 border-t border-slate-200 flex items-center justify-end gap-2">
           <button type="button" onclick="closeSoldModal()" class="px-4 py-2 text-xs font-medium text-slate-600 border border-slate-300 rounded hover:bg-slate-50">Annuleren</button>
@@ -462,7 +468,13 @@
                 <input type="text" id="sold-search" oninput="renderSold()" placeholder="Zoek op omschrijving, koper of categorie..." class="w-full bg-white border border-slate-300 rounded pl-8 pr-3 py-1.5 text-xs focus:border-slate-900 focus:outline-none" />
               </div>
               <div class="flex flex-wrap gap-1.5">
+                <select id="sold-state" onchange="renderSold()" class="bg-white border border-slate-300 rounded px-2 py-1.5 text-xs font-semibold">
+                  <option value="">Te koop en verkocht</option>
+                  <option value="open">Te koop / nog open</option>
+                  <option value="sold">Verkocht</option>
+                </select>
                 <button type="button" onclick="setSoldFilter('Alle')" data-scat="Alle" class="sold-pill px-3 py-1.5 rounded text-xs font-semibold border border-emerald-600 bg-emerald-50 text-emerald-700">Alle (0)</button>
+                <button type="button" onclick="setSoldFilter('Werfmateriaal')" data-scat="Werfmateriaal" class="sold-pill px-3 py-1.5 rounded text-xs font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-50">Werfmateriaal</button>
                 <button type="button" onclick="setSoldFilter('Overschot')" data-scat="Overschot" class="sold-pill px-3 py-1.5 rounded text-xs font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-50">Overschot</button>
                 <button type="button" onclick="setSoldFilter('Gereedschap')" data-scat="Gereedschap" class="sold-pill px-3 py-1.5 rounded text-xs font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-50">Gereedschap</button>
                 <button type="button" onclick="setSoldFilter('Afbraak / Recup')" data-scat="Afbraak / Recup" class="sold-pill px-3 py-1.5 rounded text-xs font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-50">Afbraak / Recup</button>
@@ -1242,8 +1254,20 @@
     // --- FIRESTORE VERSLAGEN ---
     
     // --- MATERIALEN ---
-    window.openMatModal = () => {
+    const matData = {};
+    let matId = '';
+    window.openMatModal = (id = '') => {
       if (!currentUser) { openUserModal(); return; }
+      const m = matData[id];
+      matId = m ? id : '';
+      document.getElementById('mat-form').reset();
+      document.getElementById('mat-title').textContent = m ? 'Materiaal bewerken' : 'Materiaal toevoegen';
+      if (m) {
+        document.getElementById('mat-name').value = m.name || '';
+        document.getElementById('mat-qty').value = m.qty;
+        document.getElementById('mat-unit').value = m.unit || '';
+        document.getElementById('mat-note').value = m.note || '';
+      }
       document.getElementById('mat-modal').classList.remove('hidden');
     };
     window.closeMatModal = () => document.getElementById('mat-modal').classList.add('hidden');
@@ -1252,11 +1276,15 @@
     document.getElementById('mat-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
-        await addDoc(collection(db, 'materials'), {
+        const velden = {
           name: document.getElementById('mat-name').value.trim(),
           qty: document.getElementById('mat-qty').value || 1,
           unit: document.getElementById('mat-unit').value.trim() || 'stuks',
-          note: document.getElementById('mat-note').value.trim(),
+          note: document.getElementById('mat-note').value.trim()
+        };
+        if (matId) await updateDoc(doc(db, 'materials', matId), velden);
+        else await addDoc(collection(db, 'materials'), {
+          ...velden,
           checked: false,
           author: currentUser,
           createdIso: new Date().toISOString(),
@@ -1280,12 +1308,14 @@
       if (!currentUser) { openUserModal(); return; }
       const form = document.getElementById('sold-form');
       form.reset();
+      setSoldPhoto('');
       if (id) {
         const s = soldGoods.find(x => x.id === id);
         if (!s) return;
         document.getElementById('sold-modal-title').textContent = 'Goed bewerken';
         document.getElementById('sold-id').value = s.id;
         document.getElementById('sold-date').value = s.saleDate || '';
+        setSoldPhoto(s.photo || '');
         document.getElementById('sold-category').value = s.category || 'Overschot';
         document.getElementById('sold-desc').value = s.description || '';
         document.getElementById('sold-buyer').value = s.buyer || '';
@@ -1304,6 +1334,30 @@
       openSoldModal(id);
       document.getElementById('sold-status').value = 'Betaald & Opgehaald';
       document.getElementById('sold-date').value = new Date().toISOString().split('T')[0];
+    };
+    let soldPhoto = '';
+    window.setSoldPhoto = (data) => {
+      soldPhoto = data;
+      document.getElementById('sold-photo-preview').src = data;
+      document.getElementById('sold-photo-box').classList.toggle('hidden', !data);
+      if (!data) document.getElementById('sold-photo-input').value = '';
+    };
+    document.getElementById('sold-photo-input').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const btn = document.getElementById('sold-submit-btn');
+      btn.disabled = true;
+      try { setSoldPhoto(await compressImage(file, 1000, 0.7)); }
+      catch (err) { alert('Foto kon niet gelezen worden. Probeer een JPG of PNG.'); }
+      btn.disabled = false;
+    });
+    window.showSoldPhoto = (id) => {
+      const s = soldGoods.find(x => x.id === id);
+      const o = document.createElement('div');
+      o.className = 'fixed inset-0 z-[60] bg-slate-950/90 flex items-center justify-center p-4';
+      const img = document.createElement('img');
+      img.src = s.photo; img.className = 'max-w-full max-h-full';
+      o.appendChild(img); o.onclick = () => o.remove(); document.body.appendChild(o);
     };
     window.closeSoldModal = () => document.getElementById('sold-modal').classList.add('hidden');
 
@@ -1347,7 +1401,10 @@
       const allBtn = document.querySelector('.sold-pill[data-scat="Alle"]');
       if (allBtn) allBtn.textContent = `Alle (${sorted.length})`;
 
+      const staat = document.getElementById('sold-state').value;
       const filtered = sorted.filter(s => {
+        const verkocht = (s.status || 'Betaald & Opgehaald') === 'Betaald & Opgehaald';
+        if (staat && (staat === 'sold') !== verkocht) return false;
         if (soldCategoryFilter !== 'Alle' && s.category !== soldCategoryFilter) return false;
         if (q) {
           const hay = `${s.description} ${s.buyer} ${s.category} ${s.author}`.toLowerCase();
@@ -1379,7 +1436,7 @@
             <tr class="hover:bg-slate-50 transition">
               <td class="py-3 px-3 font-semibold text-slate-400 tabular-nums">${nr}</td>
               <td class="py-3 px-3 font-medium text-slate-700 tabular-nums whitespace-nowrap">${formatShortDate(s.saleDate)}</td>
-              <td class="py-3 px-3 font-medium text-slate-900">${escapeHtml(s.description)}</td>
+              <td class="py-3 px-3 font-medium text-slate-900">${s.photo ? `<img src="${escapeHtml(s.photo)}" onclick="showSoldPhoto('${s.id}')" alt="Foto" class="w-10 h-10 object-cover rounded inline-block mr-2 cursor-pointer">` : ''}${escapeHtml(s.description)}</td>
               <td class="py-3 px-3 text-slate-600 whitespace-nowrap">${escapeHtml(s.category || 'Overig')}</td>
               <td class="py-3 px-3 text-slate-600">${escapeHtml(s.buyer || '—')}</td>
               <td class="py-3 px-3 text-slate-600">${escapeHtml(s.author || '—')}</td>
@@ -1414,6 +1471,7 @@
         saleDate: document.getElementById('sold-date').value,
         category: document.getElementById('sold-category').value,
         description: document.getElementById('sold-desc').value.trim(),
+        photo: soldPhoto,
         buyer: document.getElementById('sold-buyer').value.trim(),
         status: document.getElementById('sold-status').value,
         buyPrice: parseFloat(document.getElementById('sold-buy-price').value) || 0,
@@ -1652,6 +1710,7 @@
       snap.forEach(docSnap => {
         const m = docSnap.data();
         const id = docSnap.id;
+        matData[id] = m;
         html += `
           <div class="p-3.5 flex items-start gap-3 hover:bg-slate-50">
             <input type="checkbox" ${m.checked ? 'checked' : ''} onchange="toggleMat('${id}', this.checked)" class="mt-0.5 w-4 h-4 accent-slate-900 cursor-pointer" />
@@ -1660,6 +1719,7 @@
                 <p class="text-xs font-semibold ${m.checked ? 'line-through text-slate-400' : 'text-slate-900'}">
                   ${escapeHtml(m.name)} <span class="font-normal text-slate-500">· ${m.qty} ${escapeHtml(m.unit || 'stuks')}</span>
                 </p>
+                <button onclick="openMatModal('${id}')" class="ml-auto text-slate-500 hover:text-slate-900 text-[11px]">Bewerk</button>
                 <button onclick="deleteMat('${id}')" class="text-slate-400 hover:text-red-600 text-[11px]">Verwijder</button>
               </div>
               ${m.note ? `<p class="text-xs text-slate-500 mt-0.5">${escapeHtml(m.note)}</p>` : ''}
