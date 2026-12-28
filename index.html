@@ -84,6 +84,30 @@
 @media(max-width:900px){.of-rij{grid-template-columns:minmax(0,1fr) auto;padding:14px 12px}.of-status{grid-column:1;grid-row:2}.of-prijs{grid-column:2;grid-row:1}.of-actie{grid-column:2;grid-row:2}}
 @media(max-width:600px){.of header{flex-direction:column}.of-cijfers{grid-template-columns:1fr 1fr}.of-cijfers div:nth-child(3){grid-column:1/-1;border-left:0;border-top:1px solid #d5dae1;padding-left:0}.of-cijfers div{padding:14px 12px}#of-keuze{width:100%}#of-keuze button{flex:1;padding:0 6px;font-size:13px;text-align:center}.of-balk select{flex:1}}
 </style>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <style>
+body,.ov{font-family:Inter,Helvetica,Arial,sans-serif}
+#home-view,#offertes-view{background:#f5f6f8!important}
+.db{--l:#e1e5ea;--g:#586374;padding-top:28px}.ov.db,.ov.of{max-width:1240px}.ov header{margin-bottom:22px}
+.ov h1{font-size:24px;font-weight:600}.of-knoppen button:first-child{background:#fff}
+.let-op,.ov small.let-op{color:#a84300;font-weight:500}.db .ja{color:#047857;font-weight:500}.db .r{text-align:right;font-variant-numeric:tabular-nums}
+.db-cijfers,.ov .of-cijfers{display:grid;background:#fff;border:1px solid #e1e5ea;border-radius:6px}.db-cijfers{grid-template-columns:repeat(4,minmax(0,1fr))}
+.db-cijfers button{padding:18px 20px;display:flex;flex-direction:column;justify-content:flex-start}.db-cijfers button+button{border-left:1px solid var(--l)}.db-cijfers button:hover{background:#fafbfc}
+.db-cijfers span,.db-cijfers b,.db-cijfers small{display:block}.db-cijfers span{color:var(--g);font-weight:500}.db-cijfers b{font-size:28px;font-weight:600;line-height:1.2;letter-spacing:-.025em;font-variant-numeric:tabular-nums;margin:6px 0 4px}
+.ov .pn{background:#fff;border:1px solid var(--l);border-radius:6px;margin-top:20px;overflow:hidden}
+.pn-kop{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 20px;min-height:52px;border-bottom:1px solid var(--l)}.pn-kop h2{font-size:15px;font-weight:600}.pn-kop span{color:var(--g);font-size:13px}.pn-kop button{font-size:13px;font-weight:500;color:#047857;min-height:44px}.pn-kop button:hover{text-decoration:underline}
+.pn-leeg{padding:16px 20px;color:var(--g)}
+.db-fasen{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;padding:18px 20px}.db-fasen span,.db-fasen small{display:block}.db-fasen span{font-weight:500}.db-fasen i{display:block;height:6px;border-radius:3px;background:var(--l);margin:10px 0 8px;overflow:hidden}.db-fasen u{display:block;height:100%;background:#047857}.db-fasen button:hover span{text-decoration:underline}
+.db-raster{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:0 20px;align-items:start}
+.th,.tr{display:grid;gap:14px;align-items:center;width:100%;padding:0 20px}.th{min-height:38px;font-size:13px;color:var(--g);background:#fafbfc;border-bottom:1px solid var(--l)}.tr{min-height:48px;padding-block:8px;color:#3d4756}.tr+.tr{border-top:1px solid #edf0f3}button.tr:hover{background:#f7f9fa}.tr b{font-weight:500;color:#151c26}
+.t1 .th,.t1 .tr{grid-template-columns:40px minmax(0,1fr) 96px 70px 78px}.t2 .th,.t2 .tr{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 108px 112px}.som{background:#fafbfc}.som b,.som .r{font-weight:600;color:#151c26}
+.bz{display:flex;gap:16px;padding:13px 20px;color:var(--g);font-size:13px}.bz+.bz,.act+.act{border-top:1px solid #edf0f3}.bz p b{display:block;font-size:14px;font-weight:500;color:#151c26}.bz time{flex:none;width:44px;text-align:center;border:1px solid var(--l);border-radius:4px;padding:4px 0;font-size:12px;line-height:1.25}.bz time b{display:block;font-size:17px;font-weight:600;color:#151c26}
+.act{display:block;width:100%;padding:12px 20px;color:#3d4756}.act b{font-weight:500;color:#151c26}.act span,.act small{display:block}.act:hover{background:#f7f9fa}
+.ov .of-cijfers b,.ov .ov-cijfers b{font-weight:600}.ov .of-cijfers div:first-child{padding-left:20px}.of #of-list section{background:#fff;border:1px solid #e1e5ea;border-radius:6px;margin-top:20px;overflow:hidden}.of .ov-kop{padding:14px 20px;border-bottom-color:#e1e5ea}.of .ov-kop h2{font-size:15px;font-weight:600}.of-rij{padding-inline:20px}.of #of-list section>:last-child{border-bottom:0}#of-keuze{background:#fff}
+@media(max-width:1100px){.db-raster{grid-template-columns:minmax(0,1fr)}.db-fasen{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 16px}}
+@media(max-width:700px){.db{padding-top:20px}.db header{flex-direction:column}.db-cijfers{grid-template-columns:1fr 1fr}.db-cijfers button{padding:14px 16px}.db-cijfers button:nth-child(3){border-left:0}.db-cijfers button:nth-child(n+3){border-top:1px solid var(--l)}.db-cijfers b{font-size:22px}
+.db-fasen{grid-template-columns:1fr 1fr;padding:16px}.pn-kop,.th,.tr,.bz,.act{padding-inline:16px}.k-fase,.k-wie,.k-firma{display:none}.t1 .th,.t1 .tr{grid-template-columns:38px minmax(0,1fr) 78px;gap:10px}.t2 .th,.t2 .tr{grid-template-columns:minmax(0,1fr) 100px 104px;gap:8px}.ov .of-cijfers div:nth-child(3){padding-left:20px}}
+</style>
 </head>
 <body class="h-screen overflow-hidden antialiased">
 
@@ -827,34 +851,55 @@
     };
     window.openPunt = (id) => { navigate('verslagen'); selectReport(id); };
     function renderStart() {
-      const open = reports.filter(r => !r.done);
-      const klaar = reports.length - open.length;
-      const wacht = vragen.filter(v => !v.antwoord);
-      const goed = offertes.filter(o => o.status === 'Afgerond');
-      const vandaag = new Date(); vandaag.setHours(0, 0, 0, 0);
-      const bezoeken = offertes.filter(o => o.status === 'Werfbezoek' && o.visitAt && new Date(o.visitAt) >= vandaag).sort((a, b) => a.visitAt.localeCompare(b.visitAt)).slice(0, 3);
+      const DAG = 864e5, nu = Date.now();
+      const tijd = r => r.createdAt && typeof r.createdAt.toDate === 'function' ? r.createdAt.toDate().getTime() : r.createdIso ? new Date(r.createdIso).getTime() : 0;
       const dag = (d, opt) => new Date(d).toLocaleDateString('nl-BE', opt);
-      const cijfer = (v, getal, naam, extra) => `<button onclick="navigate('${v}')"><span>${naam}</span><b>${getal}</b><small>${extra}</small></button>`;
+      const middernacht = d => new Date(d).setHours(0, 0, 0, 0);
+      const geleden = t => { const n = Math.round((middernacht(nu) - middernacht(t)) / DAG); return n <= 0 ? 'Vandaag' : n === 1 ? 'Gisteren' : `${n} dagen`; };
+      const euro = v => formatEuro(v).replace(/,00$/, '');
+      const open = reports.filter(r => !r.done).sort((a, b) => tijd(a) - tijd(b));
+      const klaar = reports.length - open.length;
+      const lang = open.filter(r => tijd(r) && nu - tijd(r) > 14 * DAG).length;
+      const wacht = vragen.filter(v => !v.antwoord);
+      const cats = [...new Set(offertes.map(o => o.category))].map(c => {
+        const alle = offertes.filter(o => o.category === c), goed = alle.filter(o => o.status === 'Afgerond');
+        const prijzen = alle.filter(o => o.status !== 'Niet gekozen').map(incl).filter(Boolean);
+        return { c, goed, n: alle.length, bedrag: goed.length ? goed.reduce((t, o) => t + incl(o), 0) : prijzen.length ? Math.min(...prijzen) : 0 };
+      });
+      const goedSom = cats.filter(c => c.goed.length).reduce((t, c) => t + c.bedrag, 0), totaal = cats.reduce((t, c) => t + c.bedrag, 0);
+      const teKiezen = cats.filter(c => !c.goed.length).length;
+      const bezoeken = offertes.filter(o => o.status === 'Werfbezoek' && o.visitAt && new Date(o.visitAt) >= middernacht(nu)).sort((a, b) => a.visitAt.localeCompare(b.visitAt)).slice(0, 4);
+      const titel = c => escapeHtml(c.charAt(0) + c.slice(1).toLowerCase());
+      const cijfer = (v, naam, getal, extra, let_op) => `<button onclick="navigate('${v}')"><span>${naam}</span><b>${getal}</b><small class="${let_op ? 'let-op' : ''}">${extra}</small></button>`;
+      const paneel = (t, v, l, inhoud) => `<section class="pn"><div class="pn-kop"><h2>${t}</h2>${l ? `<button onclick="navigate('${v}')">${l}</button>` : ''}</div>${inhoud}</section>`;
+      const leeg = t => `<p class="pn-leeg">${t}</p>`;
       const fasen = ['Grondwerken', 'Ruwbouw', 'Dak & Ramen', 'Technieken', 'Afwerking', 'Algemeen'].map(f => {
         const alle = reports.filter(r => (r.phase || 'Algemeen') === f), k = alle.filter(r => r.done).length;
-        return `<button class="ov-fase" onclick="naarFase('${f}')"><span>${f}</span><i><u style="width:${alle.length ? Math.round(k / alle.length * 100) : 0}%"></u></i><small>${alle.length ? `${k} van ${alle.length}` : 'Geen punten'}</small></button>`;
+        return `<button onclick="naarFase('${f}')"><span>${f}</span><i><u style="width:${alle.length ? Math.round(k / alle.length * 100) : 0}%"></u></i><small>${!alle.length ? 'Geen punten' : k === alle.length ? 'Alles afgewerkt' : `${alle.length - k} open van ${alle.length}`}</small></button>`;
       }).join('');
-      const punten = open.slice(0, 5).map(r => `<button class="ov-rij" onclick="openPunt('${r.id}')"><small>${r.nrLabel}</small><span><b>${escapeHtml(r.title)}</b><small>${escapeHtml(r.phase || 'Algemeen')}</small></span><small>${escapeHtml(r.author || '')}</small><small>${r.createdIso ? dag(r.createdIso, { day: 'numeric', month: 'short' }) : ''}</small></button>`).join('');
-      const kop = (t, v, l) => `<div class="ov-kop"><h2>${t}</h2><button onclick="navigate('${v}')">${l}</button></div>`;
-      document.getElementById('home-view').innerHTML = `<div class="ov">
-        <header><div><h1>Projectoverzicht</h1><p>${dag(Date.now(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p></div><button class="ov-nieuw" onclick="openReportModal()">Nieuw punt</button></header>
-        <div class="ov-cijfers">
-          ${cijfer('verslagen', open.length, 'Open werfpunten', `${klaar} afgewerkt`)}
-          ${cijfer('offertes', formatEuro(goed.reduce((t, o) => t + incl(o), 0)).replace(/,00/, ''), 'Goedgekeurde offertes', `${goed.length} van ${offertes.length}, incl. btw`)}
-          ${cijfer('materialen', matOpen, 'Materialen nodig', 'Nog niet afgevinkt')}
-          ${cijfer('qa', wacht.length, 'Open vragen', 'Wachten op antwoord')}
+      const punten = open.slice(0, 6).map(r => `<button class="tr" onclick="openPunt('${r.id}')"><small>${r.nrLabel}</small><b>${escapeHtml(r.title)}</b><span class="k-fase">${escapeHtml(r.phase || 'Algemeen')}</span><span class="k-wie">${escapeHtml(r.author || '')}</span><span class="r ${tijd(r) && nu - tijd(r) > 14 * DAG ? 'let-op' : ''}">${tijd(r) ? geleden(tijd(r)) : ''}</span></button>`).join('');
+      const budget = cats.map(c => `<button class="tr" onclick="navigate('offertes')"><b>${titel(c.c)}</b><span class="k-firma">${c.goed.length ? c.goed.map(o => escapeHtml(o.company)).join(', ') : `${c.n} ${c.n === 1 ? 'offerte' : 'offertes'}`}</span><span class="${c.goed.length ? 'ja' : ''}">${c.goed.length ? 'Goedgekeurd' : 'Nog te kiezen'}</span><span class="r">${c.bedrag ? (c.goed.length ? '' : 'vanaf ') + euro(c.bedrag) : 'Geen prijs'}</span></button>`).join('');
+      const activiteit = reports.flatMap(r => [
+        { t: tijd(r), wie: r.author, wat: 'voegde toe', r },
+        ...(r.updatedIso ? [{ t: new Date(r.updatedIso).getTime(), wie: r.updatedBy, wat: 'bewerkte', r }] : [])
+      ]).filter(x => x.t).sort((a, b) => b.t - a.t).slice(0, 4).map(x => { const g = geleden(x.t); return `<button class="act" onclick="openPunt('${x.r.id}')"><span>${escapeHtml(x.wie || 'Onbekend')} ${x.wat}: <b>${escapeHtml(x.r.title)}</b></span><small>${/dagen/.test(g) ? g + ' geleden' : g}</small></button>`; }).join('');
+      document.getElementById('home-view').innerHTML = `<div class="ov db">
+        <header><div><h1>Projectoverzicht</h1><p>${dag(nu, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p></div>
+          <div class="of-knoppen"><button onclick="navigate('pdf')">PDF-rapport</button><button class="ov-nieuw" onclick="openReportModal()">Nieuw punt</button></div></header>
+        <div class="db-cijfers">
+          ${cijfer('verslagen', 'Open werfpunten', open.length, lang ? `${lang} langer dan 2 weken open` : `${klaar} afgewerkt`, lang)}
+          ${cijfer('offertes', 'Goedgekeurd budget', euro(goedSom), `Verwacht totaal ${euro(totaal)}`)}
+          ${cijfer('offertes', 'Nog te kiezen', teKiezen, `van ${cats.length} ${cats.length === 1 ? 'categorie' : 'categorieën'} met offertes`)}
+          ${cijfer('materialen', 'Materialen nodig', matOpen, 'Nog niet afgevinkt')}
         </div>
-        <div class="ov-raster"><div>
-          <section>${kop('Openstaande punten', 'verslagen', 'Alle werfverslagen')}${punten || '<p class="ov-leeg">Er staan geen punten open.</p>'}</section>
-          <section>${kop('Afgewerkte punten per fase', 'pdf', 'PDF-rapport')}${fasen}</section>
+        <section class="pn"><div class="pn-kop"><h2>Voortgang per fase</h2><span>${klaar} van ${reports.length} punten afgewerkt</span></div><div class="db-fasen">${fasen}</div></section>
+        <div class="db-raster"><div>
+          ${paneel('Openstaande punten', 'verslagen', 'Alle werfverslagen', punten ? `<div class="tb t1"><div class="th"><span>Nr</span><span>Omschrijving</span><span class="k-fase">Fase</span><span class="k-wie">Auteur</span><span class="r">Open sinds</span></div>${punten}</div>` : leeg('Er staan geen punten open.'))}
+          ${paneel('Budget per categorie', 'offertes', 'Alle offertes', budget ? `<div class="tb t2"><div class="th"><span>Categorie</span><span class="k-firma">Firma</span><span>Status</span><span class="r">Incl. btw</span></div>${budget}<div class="tr som"><b>Verwacht totaal</b><span class="k-firma"></span><span></span><span class="r">${euro(totaal)}</span></div></div>` : leeg('Nog geen offertes.'))}
         </div><div>
-          <section>${kop('Werfbezoeken', 'offertes', 'Offertes')}${bezoeken.map(o => `<div class="ov-item"><time><b>${dag(o.visitAt, { day: 'numeric' })}</b>${dag(o.visitAt, { month: 'short' })}</time><p><b>${escapeHtml(o.company)}</b>${escapeHtml(o.category.charAt(0) + o.category.slice(1).toLowerCase())}, ${new Date(o.visitAt).toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' })}</p></div>`).join('') || '<p class="ov-leeg">Geen bezoeken gepland.</p>'}</section>
-          <section>${kop('Wacht op antwoord', 'qa', 'Alle vragen')}${wacht.slice(0, 3).map(q => `<div class="ov-item"><p><b>${escapeHtml(q.vraag)}</b>${q.aan ? 'Gevraagd aan ' + escapeHtml(q.aan) : ''}</p></div>`).join('') || '<p class="ov-leeg">Alles is beantwoord.</p>'}</section>
+          ${paneel('Komende werfbezoeken', 'offertes', '', bezoeken.map(o => `<div class="bz"><time><b>${dag(o.visitAt, { day: 'numeric' })}</b>${dag(o.visitAt, { month: 'short' }).replace('.', '')}</time><p><b>${escapeHtml(o.company)}</b>${titel(o.category)}, ${dag(o.visitAt, { weekday: 'long' })} om ${new Date(o.visitAt).toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' })}</p></div>`).join('') || leeg('Geen bezoeken gepland.'))}
+          ${paneel('Wacht op antwoord', 'qa', 'Alle vragen', wacht.slice(0, 3).map(q => `<div class="bz"><p><b>${escapeHtml(q.vraag)}</b>${q.aan ? escapeHtml(q.aan) : ''}${q.datum ? `${q.aan ? ', ' : ''}gevraagd op ${dag(q.datum + 'T12:00', { day: 'numeric', month: 'long' })}` : ''}</p></div>`).join('') || leeg('Alles is beantwoord.'))}
+          ${paneel('Recente activiteit', 'verslagen', '', activiteit || leeg('Nog geen activiteit.'))}
         </div></div></div>`;
     }
 
