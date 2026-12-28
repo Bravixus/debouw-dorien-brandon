@@ -42,13 +42,48 @@
       #app-shell { display: block !important; height: auto !important; overflow: visible !important; }
       #main-area { display: block !important; padding: 0 !important; overflow: visible !important; }
       #print-area { display: block !important; }
-      #qa-view, #offertes-view, #list-view, #detail-panel, #materials-view, #sold-view, #pdf-view { display: none !important; }
+      #home-view, #qa-view, #offertes-view, #list-view, #detail-panel, #materials-view, #sold-view, #pdf-view { display: none !important; }
     }
   </style>
   <style>
     /* voorkomt automatisch inzoomen op iPhone bij het typen */
     @media (max-width: 767px) { input, select, textarea { font-size: 16px !important; } }
   </style>
+  <style>
+.ov{max-width:1180px;padding:32px clamp(16px,3vw,40px) 96px;font-size:14px;color:#151c26}
+.ov header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:28px}
+.ov h1{font-size:26px;line-height:1.2;font-weight:700;letter-spacing:-.015em}.ov header p{color:#5b6675;margin-top:4px}
+.ov small{font-size:13px;color:#5b6675}.ov button{text-align:left}.ov button:focus-visible{outline:2px solid #047857;outline-offset:2px}
+.ov .ov-nieuw{background:#151c26;color:#fff;font-weight:600;padding:0 18px;min-height:44px;border-radius:4px;white-space:nowrap}.ov .ov-nieuw:hover{background:#2a3442}
+.ov-cijfers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid #d5dae1}
+.ov-cijfers button{padding:18px 20px;border-left:1px solid #d5dae1}.ov-cijfers button:first-child{border-left:0;padding-left:0}
+.ov-cijfers span,.ov-cijfers b,.ov-cijfers small{display:block}.ov-cijfers b{font-size:28px;line-height:1.25;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:4px 0 2px}.ov-cijfers button:hover b{color:#047857}
+.ov-raster{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:0 56px}.ov section{margin-top:36px}
+.ov-kop{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:10px;border-bottom:1px solid #151c26}.ov-kop h2{font-size:16px;font-weight:700}.ov-kop button{font-size:13px;color:#047857;font-weight:600}.ov-kop button:hover{text-decoration:underline}
+.ov-rij{display:grid;grid-template-columns:44px minmax(0,1fr) 70px 56px;gap:12px;width:100%;padding:12px 0;border-bottom:1px solid #e4e8ed;align-items:baseline}.ov-rij:hover,.ov-fase:hover{background:#f4f6f8}
+.ov-rij b{display:block;font-weight:600}.ov-rij>small:last-child{text-align:right}
+.ov-fase{display:grid;grid-template-columns:120px minmax(0,1fr) 84px;gap:16px;align-items:center;width:100%;min-height:44px;border-bottom:1px solid #e4e8ed}.ov-fase i{height:6px;background:#e4e8ed;display:block}.ov-fase u{display:block;height:100%;background:#047857}.ov-fase small{text-align:right}
+.ov-item{display:flex;gap:16px;padding:12px 0;border-bottom:1px solid #e4e8ed;color:#5b6675}.ov-item p b{display:block;font-weight:600;color:#151c26}.ov-item time{width:32px;flex:none;font-size:13px}.ov-item time b{display:block;font-size:20px;line-height:1.1;color:#151c26}
+.ov-leeg{padding:14px 0;color:#5b6675}
+@media(max-width:900px){.ov{padding-top:20px}.ov-raster{grid-template-columns:minmax(0,1fr)}.ov-cijfers{grid-template-columns:1fr 1fr}.ov-cijfers button,.ov-cijfers button:first-child{padding:14px 12px}.ov-cijfers button:nth-child(odd){border-left:0;padding-left:0}.ov-cijfers button:nth-child(n+3){border-top:1px solid #d5dae1}.ov-cijfers b{font-size:22px}}
+@media(max-width:500px){.ov-rij{grid-template-columns:40px minmax(0,1fr) 52px}.ov-rij>small:nth-child(3){display:none}.ov-fase{grid-template-columns:96px minmax(0,1fr) 80px;gap:10px}}
+.of-knoppen{display:flex;gap:8px}.of-knoppen button:first-child{min-height:44px;padding:0 14px;font-weight:600;border:1px solid #b9c1cc;border-radius:4px}
+.of-cijfers{grid-template-columns:repeat(3,minmax(0,1fr))}.of-cijfers div{padding:18px 20px;border-left:1px solid #d5dae1}.of-cijfers div:first-child{border-left:0;padding-left:0}.ov .groen{color:#047857}
+.of-balk{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}.of-balk input,.of-balk select{height:44px;border:1px solid #b9c1cc;border-radius:4px;padding:0 12px;background:#fff}.of-balk input{flex:1;min-width:160px}
+#of-keuze{display:flex;border:1px solid #b9c1cc;border-radius:4px;overflow:hidden}#of-keuze button{padding:0 14px;min-height:42px}#of-keuze button+button{border-left:1px solid #b9c1cc}#of-keuze [aria-pressed=true]{background:#151c26;color:#fff;font-weight:600}
+.of-kop span{color:#5b6675}.of-kop .ja{color:#047857;font-weight:600;text-align:right}
+.of-rij{display:grid;grid-template-columns:minmax(0,1fr) 150px 130px 170px;gap:4px 16px;padding:14px 16px;border-bottom:1px solid #e4e8ed;align-items:start}
+.of-rij.goed{background:#e3f4eb}.of-wie b{font-size:15px;font-weight:600}.of-wie p{color:#3d4756}.of-wie small{display:block}
+.of-status{color:#5b6675;padding-top:1px}.of-status strong{display:inline-block;background:#047857;color:#fff;padding:3px 10px;border-radius:4px;font-weight:600;white-space:nowrap}
+.of-prijs{text-align:right;font-variant-numeric:tabular-nums}.of-prijs b{display:block;font-size:15px}.of-prijs small{display:block}.of-actie{text-align:right}
+.of-ok{min-height:40px;padding:0 16px;border:1px solid #047857;color:#047857;font-weight:600;border-radius:4px;background:#fff}.of-ok:hover{background:#047857;color:#fff}.of-terug{min-height:32px;font-size:13px;color:#3d4756;text-decoration:underline;text-underline-offset:3px}
+.nee .of-wie b,.nee .of-prijs b{color:#5b6675;font-weight:400;text-decoration:line-through}
+.of-meer{grid-column:1/-1;display:flex;gap:18px;align-items:flex-start;font-size:13px;color:#4a5565}.of-meer details{flex:1}.of-meer>button,.of-meer summary{min-height:28px;cursor:pointer}.of-meer>button:hover{text-decoration:underline}.of-meer details p{margin:6px 0;color:#151c26}
+.of-meer form{display:flex;gap:8px;margin:8px 0}.of-meer input{flex:1;min-width:0;max-width:420px;height:40px;border:1px solid #b9c1cc;border-radius:4px;padding:0 10px;background:#fff}.of-meer form button{font-weight:600;color:#047857}
+.of-rest>summary{padding:12px 16px;cursor:pointer;color:#4a5565;border-bottom:1px solid #e4e8ed}.of-leegcat{margin-top:28px;color:#5b6675}.of #of-form{margin-top:24px}
+@media(max-width:900px){.of-rij{grid-template-columns:minmax(0,1fr) auto;padding:14px 12px}.of-status{grid-column:1;grid-row:2}.of-prijs{grid-column:2;grid-row:1}.of-actie{grid-column:2;grid-row:2}}
+@media(max-width:600px){.of header{flex-direction:column}.of-cijfers{grid-template-columns:1fr 1fr}.of-cijfers div:nth-child(3){grid-column:1/-1;border-left:0;border-top:1px solid #d5dae1;padding-left:0}.of-cijfers div{padding:14px 12px}#of-keuze{width:100%}#of-keuze button{flex:1;padding:0 6px;font-size:13px;text-align:center}.of-balk select{flex:1}}
+</style>
 </head>
 <body class="h-screen overflow-hidden antialiased">
 
@@ -267,7 +302,11 @@
       </div>
 
       <nav class="flex-1 px-3 py-4 space-y-1">
-        <button onclick="navigate('verslagen')" data-nav="verslagen" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded text-xs font-medium text-white bg-slate-800/90 transition">
+        <button onclick="navigate('start')" data-nav="start" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded text-xs font-medium text-white bg-slate-800/90 border-l-2 border-emerald-500 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6"/></svg>
+          <span>Overzicht</span>
+        </button>
+        <button onclick="navigate('verslagen')" data-nav="verslagen" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/50 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
           <span>Werfverslagen</span>
         </button>
@@ -326,8 +365,11 @@
       <!-- HOOFDSCHERM: SPLIT VIEW (LIJST + DETAILPANEEL) -->
       <div class="flex-1 flex min-h-0 overflow-hidden">
 
+        <!-- OVERZICHT -->
+        <div id="home-view" class="flex-1 min-w-0 overflow-y-auto bg-white"></div>
+
         <!-- LINKER/MIDDEN WERKRUIMTE -->
-        <div id="list-view" class="flex-1 flex flex-col min-w-0 overflow-hidden bg-[#f8fafc] border-r border-slate-200 pb-16 md:pb-0">
+        <div id="list-view" class="hidden flex-1 flex flex-col min-w-0 overflow-hidden bg-[#f8fafc] border-r border-slate-200 pb-16 md:pb-0">
 
           <!-- PAGINATITEL -->
           <div class="bg-white border-b border-slate-200 px-4 sm:px-6 py-4 shrink-0">
@@ -394,7 +436,7 @@
         </div>
 
         <!-- RECHTER DETAILPANEEL (DESKTOP: vast | MOBIEL: fullscreen overlay) -->
-        <aside id="detail-panel" class="hidden lg:flex lg:flex-col w-full lg:w-[360px] xl:w-[400px] bg-white shrink-0 border-l border-slate-200 overflow-hidden fixed lg:static inset-0 z-40">
+        <aside id="detail-panel" class="hidden flex-col w-full lg:w-[360px] xl:w-[400px] bg-white shrink-0 border-l border-slate-200 overflow-hidden fixed lg:static inset-0 z-40">
           <div id="detail-content" class="flex-1 overflow-y-auto thin-scroll flex flex-col">
             <div class="flex-1 flex items-center justify-center p-8 text-center text-xs text-slate-400">
               Selecteer een punt uit de lijst om details en foto's te bekijken.
@@ -526,27 +568,25 @@
         </div>
 
         <!-- PDF RAPPORTEN VIEW -->
-        <div id="offertes-view" class="hidden flex-1 min-w-0 overflow-y-auto bg-[#f8fafc] p-4 pb-24 space-y-3">
-          <div class="w-full border-b border-slate-200 pb-3"><h1 class="text-lg font-bold text-slate-900">DEBOUW / Offertes</h1><p class="text-xs text-slate-500">Offertes vergelijken per categorie, bedragen incl. BTW</p></div>
-          <div class="w-full grid grid-cols-2 sm:grid-cols-4 gap-3"><div class="bg-white border border-slate-200 rounded-md p-4 col-span-2"><p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Totaal laagste offertes</p><p id="of-total" class="text-xl font-bold text-slate-900 tabular-nums mt-1">0</p></div><div class="bg-white border border-slate-200 rounded-md p-4 "><p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Offertes</p><p id="of-count" class="text-xl font-bold text-slate-900 tabular-nums mt-1">0</p></div><div class="bg-white border border-slate-200 rounded-md p-4 "><p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Categorieën met prijs</p><p id="of-active" class="text-xl font-bold text-slate-900 tabular-nums mt-1">0</p></div></div>
-          <div class="w-full flex justify-end gap-2">
-            <button type="button" id="of-new" class="px-4 py-2 text-xs font-semibold rounded bg-[#151c26] text-white">+ Offerte</button>
-            <button type="button" id="of-newcat" class="px-4 py-2 text-xs font-semibold rounded border border-slate-300 bg-white">+ Categorie</button>
+        <div id="offertes-view" class="hidden flex-1 min-w-0 overflow-y-auto bg-white"><div class="ov of">
+          <header><div><h1>Offertes</h1><p>Vergelijken per categorie, alle bedragen incl. btw</p></div>
+            <div class="of-knoppen"><button type="button" id="of-newcat">Nieuwe categorie</button><button type="button" id="of-new" class="ov-nieuw">Nieuwe offerte</button></div></header>
+          <div class="ov-cijfers of-cijfers">
+            <div><span>Goedgekeurd</span><b id="of-approved" class="groen"></b><small id="of-approved-n"></small></div>
+            <div><span>Nog te kiezen</span><b id="of-total"></b><small id="of-total-n"></small></div>
+            <div><span>Verwacht totaal</span><b id="of-verwacht"></b><small>Goedgekeurd plus laagste prijzen</small></div>
           </div>
-          <div class="w-full grid grid-cols-2 gap-2">
-            <input id="of-search" placeholder="Zoek firma of notitie" class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white">
-            <select id="of-filter" class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white"><option value="">Alle statussen</option><option value="Lopend">Aangevraagd</option><option value="Werfbezoek">Werfbezoek gepland</option><option value="Reactie ontvangen">Offerte ontvangen</option><option value="Afgerond">Goedgekeurd</option><option value="Niet gekozen">Niet gekozen</option></select>
-          </div>
+          <button type="button" id="of-import" class="hidden mt-4 px-4 py-2 text-xs font-semibold rounded border border-amber-500 bg-amber-50 text-amber-800">Bestaande offertes overzetten</button>
           <form id="of-form" class="hidden w-full grid grid-cols-2 gap-3 border border-slate-200 rounded-md bg-white p-4">
             <label class="text-[11px] text-slate-500">Categorie<select id="of-category" class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white"></select></label><label class="text-[11px] text-slate-500">Firma<input id="of-company" required class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white"></label><label class="text-[11px] text-slate-500">Status<select id="of-status" class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white"><option value="Lopend">Aangevraagd</option><option value="Werfbezoek">Werfbezoek gepland</option><option value="Reactie ontvangen">Offerte ontvangen</option><option value="Afgerond">Goedgekeurd</option><option value="Niet gekozen">Niet gekozen</option></select></label><label class="text-[11px] text-slate-500">BTW<select id="of-btwType" class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white"><option>Excl. BTW</option><option>Incl. BTW</option></select></label>
             <label class="text-[11px] text-slate-500">Gemaild op<input id="of-mailDate" type="date" class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white"></label><label class="text-[11px] text-slate-500">Antwoord op<input id="of-replyDate" type="date" class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white"></label><label class="text-[11px] text-slate-500">Werfbezoek op<input id="of-visitAt" type="datetime-local" class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white"></label><label class="text-[11px] text-slate-500">Bedrag €<input id="of-amount" type="number" step="0.01" class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white"></label><label class="text-[11px] text-slate-500">Beschrijving<input id="of-notes" type="text" class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white"></label>
             <button class="px-3 py-2 text-xs font-semibold rounded border border-slate-300 bg-white">Opslaan</button><button type="button" id="of-cancel" class="px-3 py-2 text-xs font-semibold rounded border border-slate-300 bg-white">Annuleren</button>
           </form>
-          <button type="button" id="of-import" class="hidden px-4 py-2 text-xs font-semibold rounded border border-amber-500 bg-amber-50 text-amber-800">Bestaande offertes overzetten</button>
-          <div id="of-visits" class="hidden w-full bg-violet-50 border border-violet-200 rounded-md p-4 text-xs space-y-1"></div>
-          <p id="of-approved" class="w-full text-sm font-semibold text-emerald-700"></p>
-          <div id="of-list" class="w-full space-y-6"></div>
-        </div>
+          <div class="of-balk"><div id="of-keuze" role="group" aria-label="Toon categorieën"></div>
+            <input id="of-search" aria-label="Zoeken" placeholder="Zoek firma of notitie">
+            <select id="of-filter" aria-label="Status"><option value="">Alle statussen</option><option value="Lopend">Aangevraagd</option><option value="Werfbezoek">Werfbezoek gepland</option><option value="Reactie ontvangen">Offerte ontvangen</option><option value="Afgerond">Goedgekeurd</option><option value="Niet gekozen">Niet gekozen</option></select></div>
+          <div id="of-list"></div>
+        </div></div>
         <div id="qa-view" class="hidden flex-1 min-w-0 overflow-y-auto bg-[#f8fafc] p-4 pb-24 space-y-3">
           <div class="border-b border-slate-200 pb-3"><h1 class="text-lg font-bold">DEBOUW / Q&amp;A</h1><p class="text-xs text-slate-500">Welke vraag stelden we, aan wie, en wat was het antwoord</p></div>
           <form id="qa-form" class="bg-white border border-slate-200 rounded-md p-4 space-y-2">
@@ -613,7 +653,11 @@
 
     <!-- MOBIELE ONDERNAVIGATIE -->
     <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 grid grid-cols-6 z-30">
-      <button onclick="navigate('verslagen')" data-mnav="verslagen" class="mnav-btn py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold text-slate-900">
+      <button onclick="navigate('start')" data-mnav="start" class="mnav-btn py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold text-emerald-700">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6"/></svg>
+        <span>Overzicht</span>
+      </button>
+      <button onclick="navigate('verslagen')" data-mnav="verslagen" class="mnav-btn py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-medium text-slate-400">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
         <span>Verslagen</span>
       </button>
@@ -630,10 +674,6 @@
       <button onclick="navigate('verkocht')" data-mnav="verkocht" class="mnav-btn py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-medium text-slate-400">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/></svg>
         <span>Verkocht</span>
-      </button>
-      <button onclick="navigate('pdf')" data-mnav="pdf" class="mnav-btn py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-medium text-slate-400">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
-        <span>PDF</span>
       </button>
     </nav>
   </div>
@@ -657,7 +697,8 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    let currentView = 'verslagen';
+    let currentView = 'start';
+    let matOpen = 0;
     let reports = [];
     let soldGoods = [];
     let soldCategoryFilter = 'Alle';
@@ -737,14 +778,15 @@
       });
 
       const listView = document.getElementById('list-view');
-      const detailPanel = document.getElementById('detail-panel');
       const matView = document.getElementById('materials-view');
       const soldView = document.getElementById('sold-view');
       const pdfView = document.getElementById('pdf-view');
 
       listView.classList.add('hidden');
-      detailPanel.classList.add('hidden');
-      detailPanel.classList.remove('lg:flex');
+      selectedId = null;
+      toonDetail(false);
+      const homeView = document.getElementById('home-view');
+      homeView.classList.add('hidden');
       matView.classList.add('hidden');
       soldView.classList.add('hidden');
       pdfView.classList.add('hidden');
@@ -753,7 +795,11 @@
       const qaView = document.getElementById('qa-view');
       qaView.classList.add('hidden');
 
-      if (view === 'qa') {
+      if (view === 'start') {
+        homeView.classList.remove('hidden');
+        document.getElementById('phase-filter').value = 'Alle';
+        renderStart();
+      } else if (view === 'qa') {
         qaView.classList.remove('hidden');
       } else if (view === 'offertes') {
         ofView.classList.remove('hidden');
@@ -766,7 +812,6 @@
         pdfView.classList.remove('hidden');
       } else {
         listView.classList.remove('hidden');
-        detailPanel.classList.add('lg:flex');
         document.getElementById('page-title').textContent = view === 'afgewerkt' ? 'Afgewerkt' : 'Werfverslagen';
         document.getElementById('page-subtitle').textContent = view === 'afgewerkt'
           ? 'Overzicht van alle afgewerkte punten'
@@ -774,6 +819,44 @@
         renderReports();
       }
     };
+
+    // --- OVERZICHT ---
+    window.naarFase = (fase) => {
+      document.getElementById('phase-filter').value = fase;
+      navigate('verslagen');
+    };
+    window.openPunt = (id) => { navigate('verslagen'); selectReport(id); };
+    function renderStart() {
+      const open = reports.filter(r => !r.done);
+      const klaar = reports.length - open.length;
+      const wacht = vragen.filter(v => !v.antwoord);
+      const goed = offertes.filter(o => o.status === 'Afgerond');
+      const vandaag = new Date(); vandaag.setHours(0, 0, 0, 0);
+      const bezoeken = offertes.filter(o => o.status === 'Werfbezoek' && o.visitAt && new Date(o.visitAt) >= vandaag).sort((a, b) => a.visitAt.localeCompare(b.visitAt)).slice(0, 3);
+      const dag = (d, opt) => new Date(d).toLocaleDateString('nl-BE', opt);
+      const cijfer = (v, getal, naam, extra) => `<button onclick="navigate('${v}')"><span>${naam}</span><b>${getal}</b><small>${extra}</small></button>`;
+      const fasen = ['Grondwerken', 'Ruwbouw', 'Dak & Ramen', 'Technieken', 'Afwerking', 'Algemeen'].map(f => {
+        const alle = reports.filter(r => (r.phase || 'Algemeen') === f), k = alle.filter(r => r.done).length;
+        return `<button class="ov-fase" onclick="naarFase('${f}')"><span>${f}</span><i><u style="width:${alle.length ? Math.round(k / alle.length * 100) : 0}%"></u></i><small>${alle.length ? `${k} van ${alle.length}` : 'Geen punten'}</small></button>`;
+      }).join('');
+      const punten = open.slice(0, 5).map(r => `<button class="ov-rij" onclick="openPunt('${r.id}')"><small>${r.nrLabel}</small><span><b>${escapeHtml(r.title)}</b><small>${escapeHtml(r.phase || 'Algemeen')}</small></span><small>${escapeHtml(r.author || '')}</small><small>${r.createdIso ? dag(r.createdIso, { day: 'numeric', month: 'short' }) : ''}</small></button>`).join('');
+      const kop = (t, v, l) => `<div class="ov-kop"><h2>${t}</h2><button onclick="navigate('${v}')">${l}</button></div>`;
+      document.getElementById('home-view').innerHTML = `<div class="ov">
+        <header><div><h1>Projectoverzicht</h1><p>${dag(Date.now(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p></div><button class="ov-nieuw" onclick="openReportModal()">Nieuw punt</button></header>
+        <div class="ov-cijfers">
+          ${cijfer('verslagen', open.length, 'Open werfpunten', `${klaar} afgewerkt`)}
+          ${cijfer('offertes', formatEuro(goed.reduce((t, o) => t + incl(o), 0)).replace(/,00/, ''), 'Goedgekeurde offertes', `${goed.length} van ${offertes.length}, incl. btw`)}
+          ${cijfer('materialen', matOpen, 'Materialen nodig', 'Nog niet afgevinkt')}
+          ${cijfer('qa', wacht.length, 'Open vragen', 'Wachten op antwoord')}
+        </div>
+        <div class="ov-raster"><div>
+          <section>${kop('Openstaande punten', 'verslagen', 'Alle werfverslagen')}${punten || '<p class="ov-leeg">Er staan geen punten open.</p>'}</section>
+          <section>${kop('Afgewerkte punten per fase', 'pdf', 'PDF-rapport')}${fasen}</section>
+        </div><div>
+          <section>${kop('Werfbezoeken', 'offertes', 'Offertes')}${bezoeken.map(o => `<div class="ov-item"><time><b>${dag(o.visitAt, { day: 'numeric' })}</b>${dag(o.visitAt, { month: 'short' })}</time><p><b>${escapeHtml(o.company)}</b>${escapeHtml(o.category.charAt(0) + o.category.slice(1).toLowerCase())}, ${new Date(o.visitAt).toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' })}</p></div>`).join('') || '<p class="ov-leeg">Geen bezoeken gepland.</p>'}</section>
+          <section>${kop('Wacht op antwoord', 'qa', 'Alle vragen')}${wacht.slice(0, 3).map(q => `<div class="ov-item"><p><b>${escapeHtml(q.vraag)}</b>${q.aan ? 'Gevraagd aan ' + escapeHtml(q.aan) : ''}</p></div>`).join('') || '<p class="ov-leeg">Alles is beantwoord.</p>'}</section>
+        </div></div></div>`;
+    }
 
     // --- HELPERS ---
     function formatDate(ts, iso, singleLine = false) {
@@ -886,13 +969,20 @@
       selectedId = id;
       renderReports();
       renderDetail(id);
-      if (openMobileOverlay || window.innerWidth < 1024) {
-        document.getElementById('detail-panel').classList.remove('hidden');
-      }
+      toonDetail(true);
     };
 
+    // Het paneel is alleen zichtbaar als je zelf een punt hebt aangeklikt
+    function toonDetail(aan) {
+      const paneel = document.getElementById('detail-panel');
+      paneel.classList.toggle('hidden', !aan);
+      paneel.classList.toggle('flex', aan);
+    }
+
     window.closeDetailMobile = () => {
-      document.getElementById('detail-panel').classList.add('hidden');
+      selectedId = null;
+      toonDetail(false);
+      renderReports();
     };
 
     function renderDetail(id) {
@@ -913,7 +1003,7 @@
       container.innerHTML = `
         <div class="p-5 border-b border-slate-200 flex items-start justify-between gap-3">
           <div>
-            <button onclick="closeDetailMobile()" class="lg:hidden inline-flex items-center gap-1 text-xs font-medium text-slate-500 mb-2">
+            <button onclick="closeDetailMobile()" class="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-900 mb-2">
               ← Terug naar lijst
             </button>
             <h2 class="text-sm font-bold text-slate-900 tracking-wide">PUNT ${r.nrLabel} <span class="text-slate-300 font-normal mx-1">|</span> ${escapeHtml(r.phase || 'Algemeen')}</h2>
@@ -1076,14 +1166,14 @@
             updatedIso: new Date().toISOString()
           });
         } else {
-          const ref = await addDoc(collection(db, 'reports'), {
+          await addDoc(collection(db, 'reports'), {
             ...payload,
             nr: Math.max(0, ...reports.map(r => r.nr || 0)) + 1,
             author: currentUser,
             createdIso: new Date().toISOString(),
             createdAt: serverTimestamp()
           });
-          selectedId = ref.id;
+          navigate('verslagen');
         }
         closeReportModal();
       } catch (err) {
@@ -1527,54 +1617,68 @@
     const incl = (o) => (Number(o.amount) > 0 ? Number(o.amount) * (o.btwType === 'Excl. BTW' ? 1.21 : 1) : 0);
     const ofFout = (err) => alert('Offertes: actie mislukt. ' + err.message);
 
+    let ofToon = 'alle';
     function renderOffertes() {
-      const q = $of('search').value.toLowerCase(), st = $of('filter').value;
+      const q = $of('search').value.toLowerCase(), st = $of('filter').value, zoekt = !!(q || st);
       const cats = [...new Set([...ofCats, ...offertes.map(o => o.category)])];
-      let totaal = 0, actief = 0;
-      const labels = { 'Lopend': ['bg-amber-500', 'Aangevraagd'], 'Werfbezoek': ['bg-violet-500', 'Werfbezoek gepland'], 'Reactie ontvangen': ['bg-sky-500', 'Offerte ontvangen'], 'Afgerond': ['bg-emerald-500', 'Goedgekeurd'], 'Niet gekozen': ['bg-slate-300', 'Niet gekozen'] };
-      const moment = (v) => new Date(v).toLocaleString('nl-BE', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-      const vandaag = new Date(); vandaag.setHours(0, 0, 0, 0);
-      const bezoeken = offertes.filter(o => o.status === 'Werfbezoek' && o.visitAt && new Date(o.visitAt) >= vandaag).sort((a, b) => a.visitAt.localeCompare(b.visitAt));
-      $of('visits').classList.toggle('hidden', !bezoeken.length);
-      $of('visits').innerHTML = '<p class="font-bold">Komende werfbezoeken</p>' + bezoeken.map(o => `<p>${moment(o.visitAt)} · <b>${escapeHtml(o.company)}</b> (${escapeHtml(o.category)})</p>`).join('');
-      $of('approved').textContent = `Goedgekeurd: ${formatEuro(offertes.filter(o => o.status === 'Afgerond').reduce((t, o) => t + incl(o), 0))}`;
-      const open = new Set([...$of('list').querySelectorAll('details[open]')].map(d => d.closest('[data-id]').dataset.id));
-      $of('list').innerHTML = cats.map(cat => {
+      const labels = { 'Lopend': 'Aangevraagd', 'Werfbezoek': 'Werfbezoek gepland', 'Reactie ontvangen': 'Offerte ontvangen', 'Afgerond': 'Goedgekeurd', 'Niet gekozen': 'Niet gekozen' };
+      const naam = c => escapeHtml(c.charAt(0) + c.slice(1).toLowerCase());
+      const euro = v => formatEuro(v).replace(/,00$/, '');
+      const moment = v => new Date(v).toLocaleString('nl-BE', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      const openData = new Set([...$of('list').querySelectorAll('details[open]')].map(d => d.dataset.key));
+      const groepen = cats.map(cat => {
         const alle = offertes.filter(o => o.category === cat);
-        const prijzen = alle.map(incl).filter(Boolean);
-        const min = prijzen.length ? Math.min(...prijzen) : 0;
-        totaal += min; if (min) actief++;
-        const rijen = alle.filter(o => (!st || o.status === st) && `${o.company} ${o.notes}`.toLowerCase().includes(q))
-          .sort((a, b) => (incl(a) || Infinity) - (incl(b) || Infinity));
-        const regels = rijen.map(o => {
-          const prijs = incl(o), beste = prijzen.length > 1 && prijs === min;
-          const [stip, label] = labels[o.status] || labels.Lopend;
-          const notities = o.comments || [];
-          const data = [o.mailDate && `Gemaild ${o.mailDate}`, o.replyDate && `Antwoord ${o.replyDate}`, o.visitAt && `Werfbezoek ${moment(o.visitAt)}`, o.user].filter(Boolean).join(' · ');
-          return `<div class="px-4 py-3 border-t border-slate-100 ${beste ? 'border-l-2 border-l-emerald-500' : ''}" data-id="${o.id}" style="${o.status === 'Afgerond' ? 'background:#ecfdf5' : o.status === 'Niet gekozen' ? 'opacity:.55' : ''}">
-            <div class="grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_160px_130px] gap-x-4 gap-y-1">
-              <div class="min-w-0"><p class="text-sm font-semibold text-slate-900">${escapeHtml(o.company)}</p><p class="text-[11px] text-slate-400">${escapeHtml(data)}</p></div>
-              <div class="order-3 sm:order-none flex items-center gap-1.5 text-xs text-slate-600"><span class="w-1.5 h-1.5 rounded-full ${stip}"></span>${label}</div>
-              <div class="text-right tabular-nums"><p class="text-sm font-bold text-slate-900">${prijs ? formatEuro(prijs) : '—'}</p><p class="text-[11px] ${beste ? 'text-emerald-700 font-semibold' : 'text-slate-400'}">${beste ? 'Laagste prijs' : prijs > min ? '+ ' + formatEuro(prijs - min) : ''}</p></div>
-            </div>
-            ${o.notes ? `<p class="text-xs text-slate-600 mt-1">${escapeHtml(o.notes)}</p>` : ''}
-            <div class="flex items-start justify-between gap-3 mt-2 text-[11px] text-slate-500">
-              <details class="flex-1" ${open.has(o.id) ? 'open' : ''}><summary class="cursor-pointer">Notities (${notities.length})</summary>
-                ${notities.map(c => `<p class="mt-2 pl-3 border-l-2 border-slate-200"><b>${escapeHtml(c.user)}</b> <span class="text-slate-400">${escapeHtml(c.date)}</span><br>${escapeHtml(c.text)}</p>`).join('')}
-                <button data-act="note" class="mt-2 font-semibold text-slate-800">+ Opmerking toevoegen</button></details>
-              <button data-act="edit">Bewerken</button><button data-act="del">Verwijder</button>
-            </div>
-          </div>`;
-        }).join('');
-        return `<div class="bg-white border border-slate-200 rounded-md overflow-hidden">
-          <div class="px-4 py-2.5 bg-slate-50 flex justify-between items-center"><h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-700">${escapeHtml(cat)}</h3><span class="text-[11px] text-slate-400">${rijen.length} ${rijen.length === 1 ? 'offerte' : 'offertes'}</span></div>
-          ${regels || '<p class="px-4 py-3 border-t border-slate-100 text-xs text-slate-400">Nog geen offertes.</p>'}
+        const goed = alle.filter(o => o.status === 'Afgerond');
+        const prijzen = alle.filter(o => o.status !== 'Niet gekozen').map(incl).filter(Boolean);
+        return { cat, alle, goed, som: goed.reduce((t, o) => t + incl(o), 0), min: prijzen.length ? Math.min(...prijzen) : 0, n: prijzen.length };
+      });
+      const gekozen = groepen.filter(g => g.goed.length), teKiezen = groepen.filter(g => !g.goed.length && g.alle.length), leeg = groepen.filter(g => !g.alle.length);
+      const goedSom = gekozen.reduce((t, g) => t + g.som, 0), minSom = teKiezen.reduce((t, g) => t + g.min, 0);
+      const zonder = teKiezen.filter(g => !g.min).length, cat = n => `${n} ${n === 1 ? 'categorie' : 'categorieën'}`;
+      $of('approved').textContent = euro(goedSom);
+      $of('approved-n').textContent = cat(gekozen.length);
+      $of('total').textContent = cat(teKiezen.length);
+      $of('total-n').textContent = `Laagste prijzen samen ${euro(minSom)}${zonder ? `, ${zonder} nog zonder prijs` : ''}`;
+      $of('verwacht').textContent = euro(goedSom + minSom);
+      $of('keuze').innerHTML = [['alle', 'Alle', gekozen.length + teKiezen.length], ['open', 'Nog te kiezen', teKiezen.length], ['goed', 'Goedgekeurd', gekozen.length]].map(([k, l, n]) => `<button type="button" data-k="${k}" aria-pressed="${ofToon === k}">${l} (${n})</button>`).join('');
+
+      const rij = (o, g) => {
+        const prijs = incl(o), goed = o.status === 'Afgerond', nee = o.status === 'Niet gekozen';
+        const notities = o.comments || [];
+        const verschil = goed || nee || !prijs || g.n < 2 ? '' : prijs === g.min ? 'Laagste prijs' : `${euro(prijs - g.min)} duurder`;
+        const data = [o.mailDate && `Gemaild ${o.mailDate}`, o.replyDate && `Antwoord ${o.replyDate}`, o.visitAt && `Werfbezoek ${moment(o.visitAt)}`].filter(Boolean).join(', ');
+        const knop = goed ? '<button data-act="terug" class="of-terug">Goedkeuring intrekken</button>' : prijs ? '<button data-act="ok" class="of-ok">Goedkeuren</button>' : '';
+        return `<div class="of-rij ${goed ? 'goed' : ''} ${nee ? 'nee' : ''}" data-id="${o.id}">
+          <div class="of-wie"><b>${escapeHtml(o.company)}</b>${o.notes ? `<p>${escapeHtml(o.notes)}</p>` : ''}${data ? `<small>${escapeHtml(data)}</small>` : ''}</div>
+          <div class="of-status">${goed ? '<strong>✓ Goedgekeurd</strong>' : labels[o.status] || 'Aangevraagd'}</div>
+          <div class="of-prijs"><b>${prijs ? euro(prijs) : 'Nog geen prijs'}</b><small>${verschil}</small></div>
+          <div class="of-actie">${knop}</div>
+          <div class="of-meer"><details data-key="${o.id}" ${openData.has(o.id) ? 'open' : ''}><summary>Notities (${notities.length})</summary>
+            ${notities.map(c => `<p><b>${escapeHtml(c.user)}</b> <small>${escapeHtml(c.date)}</small><br>${escapeHtml(c.text)}</p>`).join('')}
+            <form data-note><input aria-label="Nieuwe notitie" placeholder="Schrijf een notitie" required><button>Toevoegen</button></form></details>
+            <button data-act="edit">Bewerken</button><button data-act="del">Verwijderen</button></div>
         </div>`;
+      };
+      const past = o => (!st || o.status === st) && `${o.company} ${o.notes}`.toLowerCase().includes(q);
+      const blokken = groepen.filter(g => g.alle.length && (ofToon === 'alle' || (ofToon === 'goed') === !!g.goed.length)).map(g => {
+        const rijen = g.alle.filter(past).sort((a, b) => (a.status === 'Niet gekozen') - (b.status === 'Niet gekozen') || (incl(a) || Infinity) - (incl(b) || Infinity));
+        if (!rijen.length) return '';
+        const boven = g.goed.length && !zoekt ? rijen.filter(o => o.status === 'Afgerond') : rijen;
+        const rest = rijen.filter(o => !boven.includes(o)), key = 'rest-' + g.cat;
+        return `<section><div class="ov-kop of-kop"><h2>${naam(g.cat)}</h2>${g.goed.length ? `<span class="ja">Gekozen: ${g.goed.map(o => escapeHtml(o.company)).join(', ')}</span>` : '<span>Nog te kiezen</span>'}</div>
+          ${boven.map(o => rij(o, g)).join('')}
+          ${rest.length ? `<details class="of-rest" data-key="${escapeHtml(key)}" ${openData.has(key) ? 'open' : ''}><summary>${rest.length === 1 ? 'Andere offerte' : 'Andere offertes'} (${rest.length})</summary>${rest.map(o => rij(o, g)).join('')}</details>` : ''}</section>`;
       }).join('');
-      $of('total').textContent = formatEuro(totaal);
-      $of('count').textContent = offertes.length;
-      $of('active').textContent = actief;
+      $of('list').innerHTML = (blokken || '<p class="ov-leeg">Geen offertes in deze selectie.</p>') + (ofToon !== 'goed' && !zoekt && leeg.length ? `<p class="of-leegcat">Nog geen offertes voor ${leeg.map(g => naam(g.cat)).join(', ')}.</p>` : '');
     }
+    $of('keuze').onclick = (e) => { if (e.target.dataset.k) { ofToon = e.target.dataset.k; renderOffertes(); } };
+    $of('list').onsubmit = (e) => {
+      e.preventDefault();
+      const text = e.target.querySelector('input').value.trim();
+      const id = e.target.closest('[data-id]').dataset.id;
+      const date = new Date().toLocaleString('nl-BE', { dateStyle: 'short', timeStyle: 'short' });
+      if (text) updateDoc(ofRef(id), { comments: arrayUnion({ text, user: currentUser, date }) }).catch(ofFout);
+    };
 
     function openOfferte(o) {
       ofEdit = o ? o.id : null;
@@ -1614,12 +1718,9 @@
       if (!act) return;
       const o = offertes.find(x => x.id === e.target.closest('[data-id]').dataset.id);
       if (act === 'edit') openOfferte(o);
+      if (act === 'ok') updateDoc(ofRef(o.id), { status: 'Afgerond' }).catch(ofFout);
+      if (act === 'terug') updateDoc(ofRef(o.id), { status: 'Reactie ontvangen' }).catch(ofFout);
       if (act === 'del' && confirm('Deze offerte verwijderen?')) deleteDoc(ofRef(o.id)).catch(ofFout);
-      if (act === 'note') {
-        const text = (prompt('Opmerking:') || '').trim();
-        const date = new Date().toLocaleString('nl-BE', { dateStyle: 'short', timeStyle: 'short' });
-        if (text) updateDoc(ofRef(o.id), { comments: arrayUnion({ text, user: currentUser, date }) }).catch(ofFout);
-      }
     };
     // Eenmalig: kopieer de oude gegevens naar de beveiligde databank
     $of('import').onclick = async () => {
@@ -1642,7 +1743,7 @@
         if (!snap.metadata.fromCache) $of('import').classList.toggle('hidden', snap.exists());
       }, ofFout);
       onSnapshot(ofCol('categories'), snap => { ofCats = [...new Set([...OF_STANDAARD, ...snap.docs.map(d => d.data().name)])]; renderOffertes(); }, ofFout);
-      onSnapshot(ofCol('offertes'), snap => { offertes = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderOffertes(); }, ofFout);
+      onSnapshot(ofCol('offertes'), snap => { offertes = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderOffertes(); renderStart(); }, ofFout);
     }
 
     // --- VRAGEN EN ANTWOORDEN ---
@@ -1679,7 +1780,7 @@
       if (act === 'edit') { qaEdit = v.id; QA_VELDEN.forEach(k => { qa(k).value = v[k] || ''; }); qa('form').scrollIntoView(); }
     };
     function startQa() {
-      onSnapshot(collection(db, 'vragen'), snap => { vragen = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderQa(); }, laadFout('De vragen'));
+      onSnapshot(collection(db, 'vragen'), snap => { vragen = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderQa(); renderStart(); }, laadFout('De vragen'));
     }
 
     function startData() {
@@ -1704,11 +1805,8 @@
       reports.sort((a, b) => b.nr - a.nr);
       renderKeuze();
 
-      if (!selectedId && reports.length > 0 && window.innerWidth >= 1024) {
-        const firstOpen = reports.find(r => !r.done) || reports[0];
-        selectedId = firstOpen.id;
-      }
       renderReports();
+      renderStart();
       if (selectedId && window.innerWidth >= 1024) renderDetail(selectedId);
     }, (err) => {
       laadFout('De werfverslagen')(err);
@@ -1720,6 +1818,8 @@
 
     onSnapshot(query(collection(db, 'materials'), orderBy('createdAt', 'desc')), (snap) => {
       const list = document.getElementById('materials-list');
+      matOpen = snap.docs.filter(d => !d.data().checked).length;
+      renderStart();
       if (snap.empty) {
         list.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">De materialenlijst is nog leeg.</div>`;
         return;
@@ -1753,6 +1853,7 @@
       soldGoods = [];
       snap.forEach(docSnap => soldGoods.push({ id: docSnap.id, ...docSnap.data() }));
       renderSold();
+      renderStart();
     }, laadFout('De verkochte goederen'));
     }
   </script>
