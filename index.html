@@ -108,6 +108,14 @@ body,.ov{font-family:Inter,Helvetica,Arial,sans-serif}
 @media(max-width:700px){.db{padding-top:20px}.db header{flex-direction:column}.db-cijfers{grid-template-columns:1fr 1fr}.db-cijfers button{padding:14px 16px}.db-cijfers button:nth-child(3){border-left:0}.db-cijfers button:nth-child(n+3){border-top:1px solid var(--l)}.db-cijfers b{font-size:22px}
 .db-fasen{grid-template-columns:1fr 1fr;padding:16px}.pn-kop,.th,.tr,.bz,.act{padding-inline:16px}.k-fase,.k-wie,.k-firma{display:none}.t1 .th,.t1 .tr{grid-template-columns:38px minmax(0,1fr) 78px;gap:10px}.t2 .th,.t2 .tr{grid-template-columns:minmax(0,1fr) 100px 104px;gap:8px}.ov .of-cijfers div:nth-child(3){padding-left:20px}}
 </style>
+  <style>
+/* Pc: inhoud van elke tab gecentreerd, overal even breed */
+@media(min-width:1024px){
+.ov{margin-inline:auto}
+#list-view>div,#materials-view>div,#sold-view>div,#qa-view{padding-inline:max(clamp(16px,3vw,40px),calc((100% - 1160px)/2))!important}
+#pdf-view>div:first-child{padding-inline:max(24px,calc((100% - 624px)/2))}#pdf-view>div:nth-child(2){width:100%;margin-inline:auto}
+}
+</style>
 </head>
 <body class="h-screen overflow-hidden antialiased">
 
